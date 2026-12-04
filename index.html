@@ -408,7 +408,7 @@
     <div class="veil"></div>
     <div class="endCard">
       <div class="endKicker">ENDING · DAY 1</div>
-      <h2 class="endTitle" id="endTitle">고양이 엔딩</h2>
+      <h2 class="endTitle" id="endTitle">늠냥이 엔딩</h2>
       <div class="endSub" id="endSub"></div>
       <div class="endMeta" id="endMeta"></div>
       <div class="tally" id="endTally"></div>
@@ -729,9 +729,9 @@ function iconURL(name){
 /* ---------- 루트 ---------- */
 const TYPES = {
   ratcat:{ name:'쥐양이', icon:'cheese', color:'#f2c14e', sub:'찍찍 + 냥냥' },
-  cat:   { name:'고양이', icon:'salmon', color:'#f08a4b', sub:'도도한 냥' },
-  dog:   { name:'강아지', icon:'bone',   color:'#8fb8e0', sub:'왈왈 텐션' },
-  sheep: { name:'양',     icon:'wheat',  color:'#e6b7c6', sub:'몽글몽글' }
+  cat:   { name:'늠냥이', icon:'salmon', color:'#f08a4b', sub:'도도한 냥' },
+  dog:   { name:'늠멍이', icon:'bone',   color:'#8fb8e0', sub:'왈왈 텐션' },
+  sheep: { name:'늠양이', icon:'wheat',  color:'#e6b7c6', sub:'몽글몽글' }
 };
 
 /* ---------- 먹이 10종 (핫바 순서 = 루트별 묶음 + 함정) ---------- */
@@ -916,7 +916,7 @@ function answer(pick){
       renderHotbar(); renderAction();
       chat('내가 잘할게요... 먹이 골라줄래?', {npc:false});
       pulseHotbar();
-      toast('먹이를 골라 주세요', '치즈→쥐양이 · 생선→고양이 · 고기→강아지 · 풀→양', 'cheese');
+      toast('먹이를 골라 주세요', '치즈→쥐양이 · 생선→늠냥이 · 고기→늠멍이 · 풀→늠양이', 'cheese');
     });
     foot.appendChild(b);
   } else {
@@ -1048,19 +1048,19 @@ const INK='#211b16';
 
 /* 엔딩 사진 · 얼굴 실측 좌표(390x844 기준) — 눈/코/입/정수리 */
 const ENDINGS = {
-  dog:   { kind:'dog',    title:'강아지 엔딩',   src:'assets/img/end-dog.jpg',    w:1095, h:1437,
+  dog:   { kind:'dog',    title:'늠멍이 엔딩',   src:'assets/img/end-dog.jpg',    w:1095, h:1437,
            sub:'오늘은 뭔가 늠멍이 같나? 🐶',
-           face:{ eyeL:[150,300], eyeR:[252,298], nose:[205,372], mouth:[205,400], top:[206,62], earL:[84,266,23,50,14], earR:[316,266,23,50,-14] } },
+           face:{ eyeL:[150,300], eyeR:[252,298], nose:[205,372], mouth:[205,400], top:[206,62], earL:[80,258,26,56,14], earR:[320,258,26,56,-14] } },
   ratcat:{ kind:'ratcat', title:'쥐양이 엔딩',   src:'assets/img/end-ratcat.jpg', w:1086, h:1448,
            sub:'쥐도 고양이도 아니다. 쥐양이다.',
-           face:{ eyeL:[154,302], eyeR:[204,302], nose:[187,322], mouth:[196,337], top:[176,196], earL:[127,211,17,16], earR:[231,207,17,16] } },
+           face:{ eyeL:[154,302], eyeR:[204,302], nose:[187,322], mouth:[196,337], top:[176,196], earL:[118,222,30,29], earR:[236,219,30,29] } },
   angel: { kind:'run',    title:'천사가 되어 도망감', src:'assets/img/end-angel.jpg', w:1086, h:1448,
            sub:'제 곁에 있어줄 거죠? 🤍 ...하고 하늘로 사라졌다.',
            face:{ eyeL:[181,321], eyeR:[226,321], nose:[200,338], mouth:[198,352], top:[200,222] } },
-  cat:   { kind:'cat',    title:'고양이 엔딩',   src:'assets/img/end-cat.jpg',    w:1086, h:1448,
+  cat:   { kind:'cat',    title:'늠냥이 엔딩',   src:'assets/img/end-cat.jpg',    w:1086, h:1448,
            sub:'늠냥이 포즈 어땠어~~? 🐱',
-           face:{ eyeL:[157,337], eyeR:[236,337], nose:[198,384], mouth:[198,403], top:[200,158], earL:[129,183,15,13], earR:[313,189,15,13] } },
-  sheep: { kind:'sheep',  title:'양 엔딩',       src:'assets/img/end-sheep.jpg',  w:1086, h:1448,
+           face:{ eyeL:[157,337], eyeR:[236,337], nose:[198,384], mouth:[198,403], top:[200,158], earL:[134,190,15,13], earR:[309,194,15,13] } },
+  sheep: { kind:'sheep',  title:'늠양이 엔딩',       src:'assets/img/end-sheep.jpg',  w:1086, h:1448,
            sub:'좋아해 보다 사랑해 💞 메에~',
            face:{ eyeL:[148,306], eyeR:[234,306], nose:[201,352], mouth:[203,378], top:[191,105] } }
 };
@@ -1095,19 +1095,22 @@ function doodleMarkup(kind, f){
   const c = COL[kind] || COL.ratcat;
   let g = `<g filter="url(#rough)">`;
 
-  /* 수염 3가닥 — 코 옆 볼 중앙에서 바깥쪽으로, 흰 크레용 + 연한 밑그림 */
+  /* 수염 3가닥 — 코 옆 볼 중앙에서 바깥쪽으로 살짝 올라가게, 가는 흰 선 */
   function whiskers(){
     let w = '';
-    const rows = [[0.30,-0.05],[0.41,0.02],[0.52,0.09]];
-    rows.forEach(([dy,dx])=>{
-      const x1 = cx - d*0.26, y1 = eY + d*dy;
-      const x2 = cx - d*0.88, y2 = eY + d*(dy+dx);
-      w += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(x1-d*0.4).toFixed(1)} ${(y1-d*0.02).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="rgba(90,80,74,.18)" stroke-width="${W*1.0}" stroke-linecap="round"/>`;
-      w += `<path d="M${x1.toFixed(1)} ${(y1-1.2).toFixed(1)} Q${(x1-d*0.4).toFixed(1)} ${(y1-1.4).toFixed(1)} ${(x2).toFixed(1)} ${(y2-1.2).toFixed(1)}" fill="none" stroke="rgba(255,253,244,.92)" stroke-width="${W*0.92}" stroke-linecap="round"/>`;
-      const rx1 = cx + d*0.26, ry1 = eY + d*dy;
-      const rx2 = cx + d*0.88, ry2 = eY + d*(dy+dx);
-      w += `<path d="M${rx1.toFixed(1)} ${ry1.toFixed(1)} Q${(rx1+d*0.4).toFixed(1)} ${(ry1-d*0.02).toFixed(1)} ${rx2.toFixed(1)} ${ry2.toFixed(1)}" fill="none" stroke="rgba(90,80,74,.18)" stroke-width="${W*1.0}" stroke-linecap="round"/>`;
-      w += `<path d="M${rx1.toFixed(1)} ${(ry1-1.2).toFixed(1)} Q${(rx1+d*0.4).toFixed(1)} ${(ry1-1.4).toFixed(1)} ${(rx2).toFixed(1)} ${(ry2-1.2).toFixed(1)}" fill="none" stroke="rgba(255,253,244,.92)" stroke-width="${W*0.92}" stroke-linecap="round"/>`;
+    const ny = f.nose ? f.nose[1] : eY + d*0.42;
+    const nx = f.nose ? f.nose[0] : cx;
+    const rows = [[-0.09,0.04],[-0.01,0.05],[0.07,0.06]];
+    const thin = Math.max(2.2, W*0.62);
+    rows.forEach(([dy,rise])=>{
+      const y1 = ny + d*dy, y2 = y1 - d*rise;
+      const x1 = nx - d*0.30, x2 = nx - d*0.85;
+      const rx1 = nx + d*0.30, rx2 = nx + d*0.85;
+      const qL = nx - d*0.58, qR = nx + d*0.58;
+      w += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${qL.toFixed(1)} ${(y1-d*0.03).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="rgba(90,80,74,.20)" stroke-width="${(thin*1.5).toFixed(1)}" stroke-linecap="round"/>`;
+      w += `<path d="M${x1.toFixed(1)} ${(y1-0.6).toFixed(1)} Q${qL.toFixed(1)} ${(y1-1.0).toFixed(1)} ${x2.toFixed(1)} ${(y2-0.6).toFixed(1)}" fill="none" stroke="rgba(255,253,244,.95)" stroke-width="${thin.toFixed(1)}" stroke-linecap="round"/>`;
+      w += `<path d="M${rx1.toFixed(1)} ${y1.toFixed(1)} Q${qR.toFixed(1)} ${(y1-d*0.03).toFixed(1)} ${rx2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="rgba(90,80,74,.20)" stroke-width="${(thin*1.5).toFixed(1)}" stroke-linecap="round"/>`;
+      w += `<path d="M${rx1.toFixed(1)} ${(y1-0.6).toFixed(1)} Q${qR.toFixed(1)} ${(y1-1.0).toFixed(1)} ${rx2.toFixed(1)} ${(y2-0.6).toFixed(1)}" fill="none" stroke="rgba(255,253,244,.95)" stroke-width="${thin.toFixed(1)}" stroke-linecap="round"/>`;
     });
     return w;
   }
@@ -1126,51 +1129,111 @@ function doodleMarkup(kind, f){
   }
 
   if(kind==='cat'){
-    if(f.earL) g += blob(f.earL[0], f.earL[1], f.earL[2]*0.80, f.earL[3]*0.78, PINK, .55);
-    if(f.earR) g += blob(f.earR[0], f.earR[1], f.earR[2]*0.80, f.earR[3]*0.78, PINK, .55);
-    if(f.earL) g += blob(f.earL[0], f.earL[1], f.earL[2]*0.46, f.earL[3]*0.44, '#fff1f4', .35);
-    if(f.earR) g += blob(f.earR[0], f.earR[1], f.earR[2]*0.46, f.earR[3]*0.44, '#fff1f4', .35);
+    /* 비니 귀 안쪽 분홍 — 살짝 어두운 테두리 + 핑크, 귀 방향으로 기울임 */
+    const catEar = (e, rot)=>{
+      if(!e) return '';
+      return blob(e[0], e[1], e[2]*0.98, e[3]*0.90, '#dc7f9c', .45, rot) +
+             blob(e[0], e[1], e[2]*0.70, e[3]*0.62, '#f9b3c6', .85, rot);
+    };
+    g += catEar(f.earL, 12) + catEar(f.earR, -12);
     g += whiskers();
   }
 
   if(kind==='ratcat'){
-    const ex = f.earL ? f.earL[0] : X(-0.62), ey = f.earL ? f.earL[1] : T(0.30);
-    const ex2 = f.earR ? f.earR[0] : X(0.62), ey2 = f.earR ? f.earR[1] : T(0.30);
-    const r = f.earL ? f.earL[2] : d*0.30, r2 = f.earL ? f.earL[3] : d*0.28;
-    g += blob(ex, ey, r, r2, c, .72) + blob(ex2, ey2, r, r2, c, .72);
-    g += blob(ex, ey, r*0.46, r2*0.46, PINK, .8) + blob(ex2, ey2, r*0.46, r2*0.46, PINK, .8);
+    /* 머리 양옆 크고 복슬복슬한 회색 쥐귀 (안쪽 연핑크) */
+    const ratEar = (e, rot)=>{
+      if(!e) return '';
+      return blob(e[0], e[1], e[2], e[3], '#cbc7c4', .84, rot) +
+             blob(e[0], e[1], e[2]*0.74, e[3]*0.74, '#f7b7c7', .85, rot);
+    };
+    g += ratEar(f.earL, -6) + ratEar(f.earR, 6);
     g += whiskers();
-    /* 꼬리 */
-    g += `<path d="M${X(1.35).toFixed(1)} ${Y(2.5).toFixed(1)} q${(d*0.55).toFixed(1)} 0 ${(d*0.5).toFixed(1)} ${(-d*0.6).toFixed(1)} q${(-d*0.05).toFixed(1)} ${(-d*0.45).toFixed(1)} ${(-d*0.34).toFixed(1)} ${(-d*0.3).toFixed(1)}"
-      fill="none" stroke="${c}" stroke-opacity=".85" stroke-width="${W*1.5}" stroke-linecap="round"/>`;
+    /* 코끝 연핑크 터치 */
+    if(f.nose) g += `<ellipse cx="${f.nose[0]}" cy="${f.nose[1]}" rx="${(d*0.085).toFixed(1)}" ry="${(d*0.07).toFixed(1)}" fill="rgba(247,168,189,.9)"/>`;
+    /* 오른쪽 허리 뒤 회색·흰 줄무늬 꼬리 */
+    const tp = [[2.22,3.54],[2.40,3.40],[2.54,3.18],[2.62,2.92],[2.64,2.66],[2.60,2.40],[2.52,2.18],[2.42,2.00]];
+    tp.forEach(([px,py],i)=>{
+      const rr = d*(0.26 - i*0.013);
+      g += blob(X(px), Y(py), rr, rr*0.95, i%2 ? '#fbf7f4' : '#b7b3b0', .9);
+    });
   }
 
   if(kind==='dog'){
-    if(f.earL) g += blob(f.earL[0], f.earL[1], f.earL[2], f.earL[3], c, .78, f.earL[4]||0);
-    if(f.earR) g += blob(f.earR[0], f.earR[1], f.earR[2], f.earR[3], c, .78, f.earR[4]||0);
-    /* 귀 안쪽 결 */
-    if(f.earL) g += blob(f.earL[0]-2, f.earL[1]+4, f.earL[2]*0.42, f.earL[3]*0.5, '#e4f0fb', .30, f.earL[4]||0);
-    if(f.earR) g += blob(f.earR[0]+2, f.earR[1]+4, f.earR[2]*0.42, f.earR[3]*0.5, '#e4f0fb', .30, f.earR[4]||0);
+    /* 처진 강아지 귀 — 크림 베이지 바깥 + 연갈색 안쪽 */
+    const dogEar = (e)=>{
+      if(!e) return '';
+      const rot = e[4]||0;
+      const side = e[0] > cx ? -1 : 1;                 /* 안쪽(얼굴 쪽)으로 살짝 */
+      return blob(e[0], e[1], e[2], e[3], '#f7ebd7', .88, rot) +
+             blob(e[0]+side*e[2]*0.16, e[1]+e[3]*0.18, e[2]*0.60, e[3]*0.58, '#d9b88c', .55, rot);
+    };
+    g += dogEar(f.earL) + dogEar(f.earR);
     /* 볼터치 — 눈 바로 아래 광대 */
     g += blob(L+d*0.02, eY+d*0.19, d*0.15, d*0.08, '#f39a9a', .32);
     g += blob(R-d*0.02, eY+d*0.19, d*0.15, d*0.08, '#f39a9a', .32);
-    /* 꼬리 */
-    g += `<path d="M${X(-1.32).toFixed(1)} ${Y(1.85).toFixed(1)} q${(-d*0.42).toFixed(1)} ${(-d*0.10).toFixed(1)} ${(-d*0.32).toFixed(1)} ${(-d*0.62).toFixed(1)}"
-      fill="none" stroke="${c}" stroke-opacity=".8" stroke-width="${W*1.5}" stroke-linecap="round"/>`;
+    /* 코끝 갈색 점 */
+    if(f.nose) g += `<ellipse cx="${f.nose[0]}" cy="${f.nose[1]}" rx="${(d*0.075).toFixed(1)}" ry="${(d*0.06).toFixed(1)}" fill="rgba(196,164,120,.92)"/>`;
+    /* 오른쪽 허리 뒤 꼬리 + 살랑살랑 ) ) 모션선 */
+    const tx = X(1.24), ty = Y(2.10);
+    const tailP = `M${tx.toFixed(1)} ${ty.toFixed(1)} q${(d*0.34).toFixed(1)} ${(-d*0.10).toFixed(1)} ${(d*0.30).toFixed(1)} ${(-d*0.62).toFixed(1)}`;
+    g += `<path d="${tailP}" fill="none" stroke="#f7ebd7" stroke-opacity=".92" stroke-width="${(d*0.24).toFixed(1)}" stroke-linecap="round"/>`;
+    g += `<path d="${tailP}" fill="none" stroke="#d9b88c" stroke-opacity=".45" stroke-width="${(d*0.09).toFixed(1)}" stroke-linecap="round"/>`;
+    const mx = X(1.55), my = Y(1.42);
+    g += `<path d="M${mx.toFixed(1)} ${(my-6).toFixed(1)} q7 6 0 12" fill="none" stroke="#f7ebd7" stroke-width="2.8" stroke-linecap="round" stroke-opacity=".85"/>`;
+    g += `<path d="${(mx+9).toFixed(1)} ${(my-9).toFixed(1)} q8 9 0 18" fill="none" stroke="#f7ebd7" stroke-width="2.8" stroke-linecap="round" stroke-opacity=".8"/>`;
+  }
+
+  /* 크레용 소용돌이 선 */
+  function spiral(x,y,r,turns,dir,color,w,op=1){
+    const pts = [];
+    for(let i=0;i<=44;i++){
+      const t = i/44;
+      const ang = dir * t * Math.PI*2*turns;
+      const rad = r*(1-0.86*t);
+      pts.push(`${(x+Math.cos(ang)*rad).toFixed(1)} ${(y+Math.sin(ang)*rad).toFixed(1)}`);
+    }
+    return `<path d="M${pts.join(' L')}" fill="none" stroke="${color}" stroke-opacity="${op}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
   }
 
   if(kind==='sheep'){
-    /* 양 솜털 — 머리 위 뭉게뭉게 */
-    const r0 = d*0.28;
-    const pts = [[-0.85,0.55],[-0.60,0.25],[-0.27,0.08],[0.08,0.01],[0.43,0.08],[0.76,0.30],[0.94,0.55],[-0.42,0.36],[0.54,0.38]];
+    /* 1) 솜털 크라운 — 머리 위 흰 구름 (연핑크 터치) */
+    const r0 = d*0.26;
+    const pts = [
+      [-0.62,0.18],[-0.31,0.08],[0.00,0.04],[0.31,0.08],[0.62,0.18],
+      [-0.45,0.46],[-0.15,0.40],[0.15,0.40],[0.45,0.46]
+    ];
     pts.forEach(([px,py],i)=>{
-      g += blob(X(px), T(py), r0*(0.95+0.12*(i%2)), r0*0.88, '#fde8ef', .62);
+      g += blob(X(px), T(py), r0*(0.95+0.10*(i%3)), r0*0.92, '#fdfaf7', .80);
     });
-    g += blob(X(-0.30), T(0.22), r0*0.9, r0*0.7, '#fff2f6', .30);
-    g += blob(X(0.36), T(0.20), r0*0.9, r0*0.7, '#fff2f6', .30);
-    /* 양 귀 — 눈높이 바깥쪽 */
-    g += blob(X(-0.86), Y(0.08), d*0.24, d*0.15, '#f9c2d2', .78, 12);
-    g += blob(X(0.86), Y(0.08), d*0.24, d*0.15, '#f9c2d2', .78, -12);
+    g += blob(X(-0.18), T(0.30), r0*0.85, r0*0.58, '#f9d3de', .30);
+    g += blob(X(0.26), T(0.26), r0*0.68, r0*0.48, '#f9d3de', .26);
+
+    /* 2) 관자놀이 양털 뭉치 + 노란 소용돌이 뿔 */
+    const horn = (sx, dir)=>{
+      const hx = X(sx*0.92), hy = T(0.70);
+      return blob(hx, hy, d*0.30, d*0.26, '#fdfaf7', .82) +
+             spiral(hx, hy, d*0.20, 1.9, dir, '#f2c14e', Math.max(2.4, d*0.05)) +
+             spiral(hx, hy, d*0.10, 1.5, dir, '#ffdf8e', Math.max(1.6, d*0.03));
+    };
+    g += horn(-1, 1) + horn(1, -1);
+
+    /* 3) 뿔 아래로 처진 흰 양귀 (안쪽 연핑크) */
+    const sheepEar = (sx, rot)=>{
+      const ex = X(sx*0.98), ey = Y(-0.22);
+      return blob(ex, ey, d*0.30, d*0.16, '#fdfaf7', .88, rot) +
+             blob(ex, ey+d*0.006, d*0.16, d*0.08, '#f9c2d2', .5, rot);
+    };
+    g += sheepEar(-1, -40) + sheepEar(1, 40);
+
+    /* 4) 볼 소용돌이(회오리) 볼터치 */
+    const sw = Math.max(2, W*0.55);
+    [[L+d*0.02, eY+d*0.19], [R-d*0.02, eY+d*0.19]].forEach(([x,y])=>{
+      g += spiral(x+1, y+1, d*0.13, 1.5, 1, 'rgba(120,100,105,.22)', sw);
+      g += spiral(x, y, d*0.13, 1.5, 1, 'rgba(255,253,248,.95)', sw);
+    });
+
+    /* 5) 코끝 하얀 동그란 점 */
+    if(f.nose) g += `<ellipse cx="${f.nose[0]}" cy="${f.nose[1]}" rx="${(d*0.062).toFixed(1)}" ry="${(d*0.055).toFixed(1)}" fill="rgba(255,253,248,.95)"/>`;
   }
 
   if(kind==='run'){
@@ -1283,9 +1346,9 @@ function openHowto(){
     <div class="qtext" style="margin:12px 0 6px">먹이 → 엔딩 루트</div>
     <div class="fact" style="margin-top:0">
       <b style="color:#c99a24">치즈</b> 조각 · 치즈케이크 → 🐭🐱 쥐양이<br>
-      <b style="color:#c9713a">생선</b> 연어초밥 · 붕어빵 → 🐱 고양이<br>
-      <b style="color:#5b86bd">고기·간식</b> 뼈다귀 · 군고구마 · 단호박 → 🐶 강아지<br>
-      <b style="color:#b9758c">풀</b> 밀 다발 · 잔디 블록 → 🐑 양<br>
+      <b style="color:#c9713a">생선</b> 연어초밥 · 붕어빵 → 🐱 늠냥이<br>
+      <b style="color:#5b86bd">고기·간식</b> 뼈다귀 · 군고구마 · 단호박 → 🐶 늠멍이<br>
+      <b style="color:#b9758c">풀</b> 밀 다발 · 잔디 블록 → 🐑 늠양이<br>
       <b style="color:#8a8271">유자차</b> → 성향 0, 애정 -1 (함정)
     </div>
     <div class="qtext" style="margin:12px 0 6px">5끼를 채우면</div>
