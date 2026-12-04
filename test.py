@@ -33,6 +33,17 @@ def run():
             pg.wait_for_timeout(400)
             assert not pg.is_visible("#titleScreen"), "title still shown"
 
+            # --- 21 questions over 3 rounds (DAY 1~3), none repeated ---
+            pool3 = pg.evaluate("""() => {
+              Store.set('qpool', []);
+              const seen = [];
+              for(let r=0; r<3; r++){ resetState(true); seen.push(...S.deck); }
+              return seen;
+            }""")
+            print("3-round pool:", pool3)
+            assert len(pool3) == 21 and len(set(pool3)) == 21, f"questions repeat across rounds: {pool3}"
+            assert sorted(pool3) == list(range(21)), "3 rounds did not cover all 21 questions"
+
             # --- photo / doodle coordinate sync ---
             box = pg.evaluate("""() => {
               const img = document.getElementById('photoImg');
@@ -125,6 +136,60 @@ def run():
             locked = pg.eval_on_selector_all(".galTile.locked", "els=>els.length")
             print("gallery tiles:", tiles, "locked:", locked, "collected:", pg.evaluate("COLLECTED"))
             assert tiles == 5 and locked == 4, "gallery lock count wrong"
+            pg.click("#galClose")
+            pg.wait_for_timeout(200)
+
+            # --- locked tile stays closed ---
+            pg.evaluate("COLLECTED=['cat']; Store.set('collected', COLLECTED); openGallery()")
+            pg.wait_for_timeout(400)
+            pg.click(".galTile.locked")
+            pg.wait_for_timeout(400)
+            assert not pg.is_visible("#galZoom"), "locked tile opened the zoom"
+            assert pg.is_visible("#toast"), "locked tile gave no toast"
+            print("locked tile blocked OK")
+            pg.click("#galClose")
+            pg.wait_for_timeout(200)
+
+            # --- unlocked tile -> zoom -> save -> close (fresh page: shot=galleryzoom) ---
+            pg.close()
+            pg = ctx.new_page()
+            pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
+            pg.goto(f"http://127.0.0.1:{PORT}/index.html?audio=0&shot=galleryzoom&collected=ratcat,cat,dog,sheep,angel")
+            pg.wait_for_timeout(1100)
+            assert pg.eval_on_selector("#gallery", "e=>e.classList.contains('on')"), "gallery not open"
+            assert pg.is_visible("#galZoom"), "zoom did not open from the shot param"
+            pg.click("#gzClose")
+            pg.wait_for_timeout(400)
+            assert not pg.is_visible("#galZoom"), "zoom did not close"
+            assert pg.eval_on_selector_all(".galTile", "els=>els.length") == 5, "gallery tiles not rebuilt after zoom"
+            pg.click(".galTile:nth-child(3)")          # 늠멍이(dog)
+            pg.wait_for_timeout(700)
+            assert pg.is_visible("#galZoom"), "gallery tile click did not open the zoom"
+            assert "늠멍이" in pg.inner_text("#gzTitle"), "zoom title wrong: " + pg.inner_text("#gzTitle")
+            box = pg.eval_on_selector("#gzPhoto", "e=>[e.clientWidth,e.clientHeight]")
+            print("zoom photo box:", box)
+            assert box[0] > 250 and box[1] > 300, f"zoom photo too small: {box}"
+            z = pg.eval_on_selector("#galZoom", "e=>getComputedStyle(e).zIndex")
+            gz = pg.eval_on_selector("#gallery", "e=>getComputedStyle(e).zIndex")
+            assert int(z) > int(gz), "zoom z-index not above gallery"
+            pg.click("#gzSave")
+            try:
+                pg.wait_for_function("window.__lastEndingFile && window.__lastEndingFile.key === 'dog'", timeout=20000)
+            except Exception:
+                print("ZOOM SAVE FAILED · note:", pg.inner_text("#gzNote"),
+                      "| gzError:", pg.evaluate("window.__gzError"),
+                      "| errors:", errors[:5])
+                raise
+            info = pg.evaluate("window.__lastEndingFile")
+            print("zoom saved png:", info)
+            assert info["size"] > 100000, "zoom png empty"
+            assert info["w"] >= 1000 and info["h"] >= 1300, "zoom png wrong size"
+            pg.click("#gzClose")
+            pg.wait_for_timeout(500)
+            assert not pg.is_visible("#galZoom"), "zoom did not close"
+            assert pg.eval_on_selector_all(".galTile", "els=>els.length") == 5, "gallery not restored after zoom"
+            print("gallery zoom OK")
             pg.click("#galClose")
             pg.wait_for_timeout(200)
 

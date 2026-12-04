@@ -27,9 +27,11 @@ python3 -m http.server 8000      # 또는 아무 정적 서버
 | 2. 정답 | **핫바에서 원하는 먹이를 직접 선택** → 성향 +1 |
 | 3. 오답 | 먹이 선택 불가, **랜덤 급식** 1개가 자동 지급 (다른 루트가 섞이거나 유자차 함정이 나올 수 있음) |
 | 4. 7끼 완료 | 가장 많이 쌓인 루트로 엔딩 |
-| 5. 배드 엔딩 | **오답 3회** 또는 **유자 2회** → "천사가 되어 도망감" |
+| 5. 히든 엔딩 | **오답 3회** 또는 **유자 2회** → "천사가 되어 도망감" |
 
-한 판 = **7끼**. 시작할 때마다 21문항 중 7문제를 새로 뽑습니다.
+한 판 = **7끼**. 시작할 때마다 남은 문제 풀에서 7문제를 꺼내 쓰고,
+그래서 **DAY 1~3 세 판(21끼) 동안 21문항이 중복 없이 한 번씩** 나옵니다.
+(풀이 7개 미만으로 남으면 21문항을 새로 섞습니다 · 기록 초기화 시 풀도 리셋)
 
 ### 먹이 10종 → 4루트
 | 루트 | 먹이 |
@@ -50,7 +52,7 @@ python3 -m http.server 8000      # 또는 아무 정적 서버
 | 🐱 늠냥이 | 비니 귀 안쪽 분홍 + 수염 |
 | 🐶 늠멍이 | 처진 강아지 귀 + 볼터치 + 꼬리 + 코끝 |
 | 🐑 늠양이 | 머리 위 솜털 크라운 + 소용돌이 뿔 + 양 귀 + 볼 소용돌이 |
-| 👼 천사가 되어 도망감 (배드) | 머리 위 노란 헤일로 + 반짝이 |
+| 👼 천사가 되어 도망감 (히든) | 머리 위 노란 헤일로 + 반짝이 |
 
 낙서는 검은 아웃라인 없이 **크레용 질감(SVG feTurbulence + feDisplacementMap)** 으로만 얹고,
 얼굴 좌표(눈·코·입·정수리)는 사진마다 실측해 `FACE`에 넣어 두었습니다.
@@ -89,7 +91,7 @@ haneum-tamagotchi/
 ├─ make_logo.py          돌 블록 3D 로고 생성 스크립트 (Pillow)
 ├─ shoot.py              화면 캡처 도우미
 ├─ final_previews.py     최종 프리뷰 일괄 생성 (2×2 시트 포함)
-└─ test.py               게임 플로우 자동 점검 (좌표 동기화·7끼·랜덤 중복·저장·DAY 순환·갤러리 잠금·나가기)
+└─ test.py               게임 플로우 자동 점검 (좌표 동기화·7끼·3판 21문항 중복 없음·저장·DAY 순환·갤러리 잠금·확대/저장·나가기)
 ```
 
 ### 미리보기
@@ -99,11 +101,13 @@ haneum-tamagotchi/
 | `preview/01-main.png` | 메인 플레이 (사진 + HUD + BGM/나가기 + 한글 라벨 핫바) |
 | `preview/02-quiz.png` | A vs B 밸런스 퀴즈 |
 | `preview/03-endings.png` | 동물 엔딩 4종 2×2 시트 |
-| `preview/03b-bad-ending.png` | 배드 엔딩 (천사가 되어 도망감) |
+| `preview/03b-bad-ending.png` | 히든 엔딩 (천사가 되어 도망감) |
 | `preview/04-pick.png` | 정답 후 먹이 선택 상태 (핫바 글로우 + 중앙 토스트) |
 | `preview/05-feed.png` | 먹이 주는 순간 |
 | `preview/06-trap-sad.png` | 유자차 함정 반응 (눈물·땀 + 흔들림) |
-| `preview/07-gallery.png` | 엔딩 갤러리 (미수집 `?` 잠금) |
+| `preview/07-gallery.png` | 엔딩 갤러리 (미수집 `?` 잠금, 해금 카드는 탭하면 확대) |
+| `preview/10-gallery-zoom.png` | 갤러리 확대 보기 (ENDING GALLERY · 사진 저장 / 닫기) |
+| `preview/day2-main.png` | DAY 2 메인 (인물 축소·네임태그 여백 확인) |
 | `preview/08-toast.png` | 토스트 위치/크기 확인 |
 | `preview/09-howto.png` | 공략 노트 (스포 없음) |
 | `preview/food_icons_preview.png` | 먹이 아이콘 10종 + 한글 이름 시트 |
@@ -117,6 +121,10 @@ haneum-tamagotchi/
 - **사진 좌표계**: `coverGeom()`으로 cover 스케일·오프셋을 계산해 SVG에 그대로 적용,
   낙서는 **사진 원본 픽셀 좌표**로 그립니다.
 - **핫바**: 10칸(먹이 9 + 함정 1). 정답 전에는 어둡게 잠금, 정답 후 글로우.
-- **저장**: `localStorage['haneumcraft.v2']` = `{day, collected[], muted}`.
+- **저장**: `localStorage['haneumcraft.v2']` = `{day, collected[], muted, qpool[]}`.
+- **엔딩 갤러리 확대**: 해금 카드를 탭하면 `#galZoom` 라이트박스가 열리고,
+  `사진 저장`은 엔딩 화면과 같은 카드 PNG(사진+ENDING+이름/멘트+워터마크)를 만들어
+  iOS 공유 시트(또는 다운로드)로 저장합니다. 갤러리 타일은 360px 썸네일을 써서
+  모바일에서 사진 디코드 메모리를 아낍니다.
 - **스크린샷 파라미터**: `?shot=title|main|pick|quiz|feed|sad|gallery|ending&type=dog|ratcat|angel|cat|sheep|icons|howto|showtoast|facemap`
   - `&day=n`, `&collected=cat,dog`, `&audio=0`(테스트용 BGM 끄기)

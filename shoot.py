@@ -40,10 +40,12 @@ if __name__ == "__main__":
     jobs = [
         ("", "00-title", 1600),
         ("shot=main&meals=3", "01-main", 1600),
+        ("shot=main&meals=3&day=2", "day2-main", 1600),
         ("shot=pick", "04-pick", 1400),
         ("shot=quiz", "02-quiz", 1400),
         ("shot=icons", "food_icons_preview", 900),
         ("shot=gallery&collected=cat", "07-gallery", 1600),
+        ("shot=galleryzoom&collected=ratcat,cat,dog,sheep,angel", "10-gallery-zoom", 1700),
         ("shot=ending&type=cat", "end-cat", 1600),
         ("shot=ending&type=sheep", "end-sheep", 1600),
         ("shot=ending&type=dog", "end-dog", 1600),
