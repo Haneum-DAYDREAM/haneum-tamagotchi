@@ -1199,12 +1199,13 @@ const FACE = {
   'day4':       { eyeL:[458.9,589.2], eyeR:[569.5,630.7], nose:[469.0,672.9], mouth:[464.6,723.5], top:[520,400] }
 };
 
+/* baked:true = 파스텔 낙서가 사진 파일에 직접 구워져 있음 → SVG 낙서 오버레이 금지 */
 const ENDINGS = {
-  dog:   { kind:'dog',    title:'늠멍이 엔딩',   src:'assets/img/end-dog.jpg',    sub:'오늘은 늠멍이 멍멍! 🐶' },
-  ratcat:{ kind:'ratcat', title:'쥐양이 엔딩',   src:'assets/img/end-ratcat.jpg', sub:'쥐도 고양이도 아니다. 쥐양이다.' },
+  dog:   { kind:'dog',    title:'늠멍이 엔딩',   src:'assets/img/end-dog.jpg',    sub:'오늘은 늠멍이 멍멍! 🐶', baked:true },
+  ratcat:{ kind:'ratcat', title:'쥐양이 엔딩',   src:'assets/img/end-ratcat.jpg', sub:'쥐도 고양이도 아니다. 쥐양이다.', baked:true },
   angel: { kind:'run',    title:'천사가 되어 도망감', src:'assets/img/end-angel.jpg', sub:'제 곁에 있어줄 거죠? 🤍 ...하고 하늘로 사라졌다.' },
-  cat:   { kind:'cat',    title:'늠냥이 엔딩',   src:'assets/img/end-cat.jpg',    sub:'늠냥이 포즈 어땠어~~? 🐱' },
-  sheep: { kind:'sheep',  title:'늠양이 엔딩',   src:'assets/img/end-sheep.jpg',  sub:'좋아해 보다 사랑해 💞 메에~' }
+  cat:   { kind:'cat',    title:'늠냥이 엔딩',   src:'assets/img/end-cat.jpg',    sub:'늠냥이 포즈 어땠어~~? 🐱', baked:true },
+  sheep: { kind:'sheep',  title:'늠양이 엔딩',   src:'assets/img/end-sheep.jpg',  sub:'좋아해 보다 사랑해 💞 메에~', baked:true }
 };
 const ENDING_ORDER = ['ratcat','cat','dog','sheep','angel'];
 const ENDING_FACE = { dog:'end-dog', ratcat:'end-ratcat', cat:'end-cat', sheep:'end-sheep', angel:'end-angel' };
@@ -1411,7 +1412,7 @@ function showEnding(key){
   const img = el('endImg');
   img.src = E.src;
   const svg = el('endDoodle');
-  svg.innerHTML = doodleMarkup(E.kind, FACE[ENDING_FACE[key]]);
+  svg.innerHTML = E.baked ? '' : doodleMarkup(E.kind, FACE[ENDING_FACE[key]]);
   el('endTitle').textContent = E.title;
   el('endSub').textContent = E.sub;
   el('endKicker').textContent = `ENDING · DAY ${DAY}`;
@@ -1459,9 +1460,12 @@ function openGallery(){
         <div class="gl">${E.title}</div>`;
       const img = tile.querySelector('img');
       const svg = tile.querySelector('svg');
-      svg.innerHTML = doodleMarkup(E.kind, FACE[ENDING_FACE[key]]);
-      const paint = ()=>syncOverlay(tile.querySelector('.gt'), img, svg, 0.5, 0.5);
-      if(img.complete) requestAnimationFrame(paint); else img.onload = ()=>requestAnimationFrame(paint);
+      if(E.baked){ svg.remove(); }
+      else{
+        svg.innerHTML = doodleMarkup(E.kind, FACE[ENDING_FACE[key]]);
+        const paint = ()=>syncOverlay(tile.querySelector('.gt'), img, svg, 0.5, 0.5);
+        if(img.complete) requestAnimationFrame(paint); else img.onload = ()=>requestAnimationFrame(paint);
+      }
     } else {
       tile.className = 'galTile locked';
       tile.innerHTML = `
@@ -1529,13 +1533,15 @@ async function buildEndingCard(){
   const ctx = cv.getContext('2d');
   ctx.drawImage(img, 0, 0, cw, ch);
 
-  /* 낙서 SVG를 사진과 같은 좌표계로 얹기 */
-  const body = doodleMarkup(E.kind, face);
-  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" viewBox="0 0 ${nw} ${nh}">${svgDefsMarkup()}${body}</svg>`;
-  const svgImg = new Image();
-  svgImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-  await new Promise((res)=>{ svgImg.onload=res; svgImg.onerror=res; setTimeout(res, 1200); });
-  ctx.drawImage(svgImg, 0, 0, cw, ch);
+  /* 낙서 SVG를 사진과 같은 좌표계로 얹기 (baked 사진에는 이미 낙서가 구워져 있으므로 건너뜀) */
+  if(!E.baked){
+    const body = doodleMarkup(E.kind, face);
+    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" viewBox="0 0 ${nw} ${nh}">${svgDefsMarkup()}${body}</svg>`;
+    const svgImg = new Image();
+    svgImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+    await new Promise((res)=>{ svgImg.onload=res; svgImg.onerror=res; setTimeout(res, 1200); });
+    ctx.drawImage(svgImg, 0, 0, cw, ch);
+  }
 
   /* 하단 그라데이션 + 텍스트 */
   const grad = ctx.createLinearGradient(0, ch*0.42, 0, ch);
