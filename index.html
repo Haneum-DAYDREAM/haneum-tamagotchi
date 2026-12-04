@@ -889,7 +889,7 @@ const TYPES = {
 /* ---------- 먹이 10종 ---------- */
 const FOODS = [
   { id:'cheese', name:'치즈 조각', label:'치즈',    type:'ratcat', hint:'노란 치즈 · 구멍 송송',  icon:'cheese', lines:['치즈… 이건 좋아해', '고소해서 계속 들어가네 🧀'] },
-  { id:'cake',   name:'치즈케이크', label:'치즈<br>케이크', type:'ratcat', hint:'크림 가득 · 치즈 케이크', icon:'cake',   lines:['한입 또 한 입의 하루 😮하압', '달달한 건 언제든 환영이야'] },
+  { id:'cake',   name:'치즈케이크', label:'치즈<br>케이크', type:'ratcat', hint:'크림 가득 · 치즈 케이크', icon:'cake',   lines:['한입 또 한 입의 하루 😮와앙', '달달한 건 언제든 환영이야'] },
   { id:'salmon', name:'연어초밥',   label:'연어<br>초밥', type:'cat',    hint:'비릿한 생선 냄새',       icon:'salmon', lines:['연어랑 치킨을 제일 많이 먹었어', '연어초밥은 사랑이지… 🍣'] },
   { id:'bungeo', name:'붕어빵',     label:'붕어빵',  type:'cat',    hint:'붕어 모양 · 크림 가득',   icon:'bungeo', lines:['슈붕! 팥붕보단 슈붕이지~', '붕어빵은 꼬리부터!'] },
   { id:'bone',   name:'뼈다귀',     label:'뼈다귀',  type:'dog',    hint:'하얀 뼈 · 강아지 냄새',  icon:'bone',   lines:['오늘은 뭔가 늠멍이 같나? 🐶', '왠지 귀가 쫑긋하는 기분인데'] },
@@ -939,7 +939,7 @@ const IDLE_LINES = [
   '마라탕은 백탕, 엽떡은 착한맛',
   '연어랑 치킨을 제일 많이 먹었어',
   '오늘은 뭔가 늠멍이 같나? 🐶',
-  '한입 또 한 입의 하루 😮하압',
+  '한입 또 한 입의 하루 😮와앙',
   '슈붕! 팥붕보단 슈붕이지~',
   '붕어빵은 꼬리부터',
   '제 곁에 있어줄 거죠? 🤍',
@@ -2042,7 +2042,7 @@ function boot(){
     for(let i=0;i<n;i++){ const f=FOODS.find(x=>x.id===demo[i]); if(f){ S.score[f.type]++; S.fed.push(f.id); S.counts[f.id]=(S.counts[f.id]||0)+1; } }
     S.meal=n; S.hearts=Math.min(10,2+Math.round(n*0.85)); S.hunger=Math.min(10,n);
     renderHUD(); renderHotbar(); renderAction();
-    chat('한입 또 한 입의 하루 😮하압');
+    chat('한입 또 한 입의 하루 😮와앙');
   }
   if(shot==='pick'){
     startGame();
