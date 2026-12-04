@@ -325,6 +325,7 @@
   }
   .endSub{font-size:11px;line-height:1.6;color:#e9e0ca;margin-bottom:10px;text-shadow:0 2px 3px rgba(0,0,0,.8)}
   .endMeta{font-size:9px;color:#bdb49e;margin-bottom:10px}
+  .endMeta .qz{color:#ffd97a;font-weight:700}
   .tally{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
   .tally .row{display:flex;align-items:center;gap:6px;font-size:10px;color:#cfc7b3}
   .tally .row .nm{width:56px;flex:0 0 auto}
@@ -986,7 +987,8 @@ function drawDeck(){
 }
 function resetState(newRound=false){
   S = { meal:0, hearts:3, hunger:0, score:{ratcat:0,cat:0,dog:0,sheep:0}, fed:[], counts:{},
-        mode:'idle', qi:null, deck:newRound ? drawDeck() : [], di:0, traps:0, wrongs:0, ending:null, sadLine:'' };
+        mode:'idle', qi:null, deck:newRound ? drawDeck() : [], di:0, traps:0, wrongs:0,
+        corrects:0, asked:0, answered:false, ending:null, sadLine:'' };
 }
 const el = id => document.getElementById(id);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -1083,6 +1085,7 @@ function startMeal(){
   if(S.meal>=GAME_MEALS){ showEnding(dominant()); return; }
   if(S.di >= S.deck.length) S.deck = drawDeck(), S.di = 0;
   S.qi = S.deck[S.di++];
+  S.answered = false;
   S.mode='quiz';
   renderQuiz();
   el('quizModal').classList.add('on');
@@ -1107,8 +1110,12 @@ function renderQuiz(){
 }
 
 function answer(pick){
+  if(S.answered) return;
+  S.answered = true;
   const q = QUIZ[S.qi];
   const ok = (pick === q.ans);
+  S.asked++;
+  if(ok) S.corrects++;
   const picks = [...el('quizBody').querySelectorAll('.pick')];
   picks.forEach(p=>{
     p.style.pointerEvents='none';
@@ -1503,7 +1510,8 @@ function showEnding(key){
   el('endSub').textContent = E.sub;
   el('endKicker').textContent = `ENDING · DAY ${DAY}`;
   const total = Object.values(S.score).reduce((a,b)=>a+b,0);
-  el('endMeta').textContent = `성향 ${total}점 · 오답 ${S.wrongs}회 · 유자 ${S.traps}회`;
+  const quizTxt = S.asked>0 ? `<b class="qz">퀴즈 ${S.corrects} / ${S.asked} 정답</b> · ` : '';
+  el('endMeta').innerHTML = quizTxt + `성향 ${total}점 · 오답 ${S.wrongs}회 · 유자 ${S.traps}회`;
   const t = el('endTally'); t.innerHTML='';
   ['ratcat','cat','dog','sheep'].forEach(k=>{
     const row=document.createElement('div');
@@ -1726,6 +1734,49 @@ async function canvasToPngBlob(cv){
   return new Blob([arr], {type:'image/png'});
 }
 
+/* ---------- 엔딩 카드 · 퀴즈 정답 배지 ---------- */
+/* 확정 시안 B: 우상단 작은 픽셀 배지 하나 (퀴즈 / 정답수 / 정답) */
+const ENDING_SCORE_STYLE = 'B';
+
+/* 마인크래프트 GUI 풍 픽셀 패널 */
+function mcPanel(ctx, x, y, w, h, cw){
+  const sh = Math.max(4, Math.round(cw*0.0055));
+  ctx.fillStyle = 'rgba(0,0,0,.42)';
+  ctx.fillRect(x+sh, y+sh, w, h);
+  ctx.fillStyle = 'rgba(20,16,12,.90)';
+  ctx.fillRect(x, y, w, h);
+  const b = Math.max(3, Math.round(cw*0.0045));
+  ctx.fillStyle = '#0c0a07';
+  ctx.fillRect(x, y, w, b); ctx.fillRect(x, y+h-b, w, b);
+  ctx.fillRect(x, y, b, h); ctx.fillRect(x+w-b, y, b, h);
+  const g = Math.max(2, Math.round(cw*0.0018));
+  ctx.strokeStyle = 'rgba(255,217,122,.58)';
+  ctx.lineWidth = g;
+  ctx.strokeRect(x+b+g/2, y+b+g/2, w-2*b-g, h-2*b-g);
+}
+
+function drawQuizScore(ctx, cw, ch, pad, style, ok, n){
+  if(style !== 'B' || !(n>0)) return;
+  const prevAlign = ctx.textAlign, prevBase = ctx.textBaseline;
+
+  /* 우상단 작은 픽셀 배지 */
+  const bw = Math.round(cw*0.175), bh = Math.round(cw*0.146);
+  const bx = Math.round(cw - pad - bw), by = Math.round(pad*0.92);
+  mcPanel(ctx, bx, by, bw, bh, cw);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#ffd97a';
+  ctx.font = `${Math.round(cw*0.0165)}px Galmuri11, sans-serif`;
+  ctx.fillText('퀴즈', bx+bw/2, by+bh*0.28);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `${Math.round(cw*0.050)}px Galmuri14, sans-serif`;
+  ctx.fillText(`${ok}/${n}`, bx+bw/2, by+bh*0.665);
+  ctx.fillStyle = '#e9e0ca';
+  ctx.font = `${Math.round(cw*0.0155)}px Galmuri11, sans-serif`;
+  ctx.fillText('정답', bx+bw/2, by+bh*0.835);
+
+  ctx.textAlign = prevAlign; ctx.textBaseline = prevBase;
+}
+
 async function buildEndingCard(keyOverride){
   const key = keyOverride || S.ending || 'cat';
   const E = ENDINGS[key];
@@ -1774,6 +1825,11 @@ async function buildEndingCard(keyOverride){
   ctx.fillStyle = 'rgba(255,255,255,.55)';
   ctx.font = `${Math.round(cw*0.018)}px Galmuri11, sans-serif`;
   ctx.fillText('HANEUMCRAFT · BAMBIZ EDITION', pad, y - cw*0.005);
+
+  /* 퀴즈 정답 수 — 이번 판에서 연 엔딩에만 붙인다(지난 판 갤러리 사진에 점수가 섞이지 않게) */
+  const quizN  = Math.max(0, S.asked|0);
+  const quizOK = Math.max(0, Math.min(S.corrects|0, quizN));
+  if(key === S.ending) drawQuizScore(ctx, cw, ch, pad, ENDING_SCORE_STYLE, quizOK, quizN);
   return { cv, cw, ch, E };
 }
 
@@ -2101,6 +2157,8 @@ function boot(){
     plan.forEach(id=>{ const f=FOODS.find(x=>x.id===id); if(!f) return; if(f.type!=='trap') S.score[f.type]++; else S.traps++; S.fed.push(id); S.counts[id]=(S.counts[id]||0)+1; });
     S.meal=plan.length; S.hearts = type==='angel'?4:9; S.hunger=Math.min(10,plan.length*2);
     S.wrongs = type==='angel'?3:0;
+    S.asked = type==='angel'?4:7;
+    S.corrects = Math.max(0, S.asked - S.wrongs);
     renderHUD(); renderHotbar(); renderAction();
     showEnding(type);
   }
