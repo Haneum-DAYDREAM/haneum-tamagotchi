@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b241c">
+<title>한음이 키우기 — 1차 시안</title>
+<style>
+  @font-face{font-family:'Galmuri11';src:url('assets/fonts/Galmuri11.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'Galmuri11';src:url('assets/fonts/Galmuri11-Bold.woff2') format('woff2');font-weight:700;font-display:block}
+  @font-face{font-family:'Galmuri14';src:url('assets/fonts/Galmuri14.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'Gaegu';src:url('assets/fonts/Gaegu-400.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'Gaegu';src:url('assets/fonts/Gaegu-700.woff2') format('woff2');font-weight:700;font-display:block}
+
+  :root{
+    --ink:#241f19;
+    --gui:#c6c6c6;
+    --gui-2:#a9a9a9;
+    --edge:#1b1b1b;
+    --cream:#f4efe0;
+    --gold:#e8c469;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:#0d0b09}
+  body{
+    font-family:'Galmuri11','Apple SD Gothic Neo',sans-serif;
+    color:#f4efe0;
+    display:flex;justify-content:center;
+    -webkit-font-smoothing:none;font-smooth:never;
+    overflow:hidden;
+  }
+  #app{
+    position:relative;width:100%;max-width:390px;height:100vh;max-height:844px;
+    overflow:hidden;background:#000;isolation:isolate;
+  }
+  .screen{position:absolute;inset:0;display:none}
+  .screen.on{display:block}
+
+  /* ---------- MC 버튼 ---------- */
+  .mcbtn{
+    font-family:'Galmuri11';font-size:13px;color:#fdf8e8;letter-spacing:.01em;
+    background:#8b8b8b;border:3px solid #1b1b1b;
+    box-shadow:inset 2px 2px 0 #c3c3c3,inset -2px -2px 0 #565656,0 3px 0 rgba(0,0,0,.35);
+    padding:11px 12px;width:100%;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    text-shadow:2px 2px 0 rgba(0,0,0,.55);
+  }
+  .mcbtn:active{transform:translateY(2px);box-shadow:inset -2px -2px 0 #c3c3c3,inset 2px 2px 0 #565656}
+  .mcbtn.primary{background:#5d8a3f;box-shadow:inset 2px 2px 0 #86b365,inset -2px -2px 0 #3a5a26,0 3px 0 rgba(0,0,0,.35)}
+  .mcbtn.stone{background:#b3b3b3;color:#2a2a2a;text-shadow:none;box-shadow:inset 2px 2px 0 #e6e6e6,inset -2px -2px 0 #757575,0 3px 0 rgba(0,0,0,.35)}
+  .mcbtn.small{font-size:11px;padding:9px 10px}
+
+  /* ================= TITLE ================= */
+  #titleScreen .bg{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 56%;
+    transform:scale(1.02);
+  }
+  #titleScreen .shade{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(8,20,36,.55) 0%,rgba(8,20,36,.18) 22%,rgba(0,0,0,0) 42%,rgba(0,0,0,.28) 74%,rgba(0,0,0,.72) 100%);
+  }
+  .titleTop{position:absolute;left:0;right:0;top:10.5%;text-align:center;padding:0 4px}
+  .logoImg{width:min(86%,330px);height:auto;display:block;margin:0 auto;
+    filter:drop-shadow(0 14px 16px rgba(0,0,0,.45));}
+  .titleMenu{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:7.5%;width:min(300px,78%);
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .titleFoot{
+    position:absolute;left:0;right:0;bottom:3.2%;text-align:center;
+    font-size:9px;color:#e8dfc8;line-height:1.6;text-shadow:0 1px 0 rgba(0,0,0,.8);
+  }
+
+  /* ================= GAME ================= */
+  #gameScreen{background:#000}
+  .photo{position:absolute;inset:0;overflow:hidden}
+  .photo img{width:100%;height:100%;object-fit:cover;object-position:50% 46%;display:block;transition:filter .3s}
+  .photo .scrim{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 16%,rgba(0,0,0,0) 52%,rgba(0,0,0,.38) 76%,rgba(0,0,0,.78) 100%);
+    pointer-events:none;
+  }
+  .nametag{
+    position:absolute;left:50%;top:12.4%;transform:translateX(-50%);
+    background:rgba(0,0,0,.45);border-radius:3px;
+    padding:4px 10px 3px;
+    font-family:'Galmuri11';font-size:14px;letter-spacing:.01em;color:#fff;
+    text-shadow:none;
+    white-space:nowrap;
+    box-shadow:0 0 0 1px rgba(0,0,0,.25);
+  }
+  .doodle{
+    position:absolute;inset:0;width:100%;height:100%;
+    opacity:0;transition:opacity .45s ease;pointer-events:none;
+  }
+  .doodle.on{opacity:1}
+  .nametag.hide{display:none}
+
+  /* photo reactions */
+  @keyframes shakeHard{
+    0%{transform:translate(0,0) rotate(0)}
+    25%{transform:translate(-5px,2px) rotate(-.5deg)}
+    50%{transform:translate(5px,-2px) rotate(.5deg)}
+    75%{transform:translate(-3px,3px) rotate(-.3deg)}
+    100%{transform:translate(0,0) rotate(0)}
+  }
+  .photo.sad{animation:shakeHard .42s steps(3,end) 3}
+  .photo.sad img{filter:saturate(.72) brightness(.9) contrast(1.02)}
+  .photo.happy img{animation:happyPulse .6s ease 2}
+  @keyframes happyPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.07) saturate(1.08)}}
+
+  /* chat */
+  .chat{
+    position:absolute;left:12px;right:12px;bottom:calc(128px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:column;gap:2px;
+    pointer-events:none;z-index:4;
+  }
+  .chat .line{
+    font-family:'Galmuri11';font-size:11.5px;line-height:1.5;color:#fff;
+    text-shadow:2px 2px 0 rgba(0,0,0,.85), -1px -1px 0 rgba(0,0,0,.6);
+    max-width:88%;
+    animation:chatIn .18s ease;
+  }
+  .chat .line .n{color:#8fe07a}
+  @keyframes chatIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .chat .line.fade{opacity:.55}
+
+  /* hud */
+  .hud{
+    position:absolute;left:10px;right:10px;bottom:calc(58px + env(safe-area-inset-bottom));
+    z-index:5;
+    display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+  }
+  .meter{display:flex;flex-direction:column;gap:2px}
+  .meter .bar{display:flex;gap:1px}
+  .meter img{width:13px;height:13px;image-rendering:pixelated;display:block}
+  .meter.right .bar{justify-content:flex-end}
+  .dayTag{
+    position:absolute;left:10px;top:calc(8px + env(safe-area-inset-top));z-index:6;
+    font-size:9px;color:#f0e8d4;background:rgba(0,0,0,.4);padding:3px 7px;
+    border-radius:2px;letter-spacing:.04em;
+  }
+  .dayTag b{color:#ffd97a}
+  .ruleTag{
+    position:absolute;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:6;
+    font-size:9px;color:#f0e8d4;background:rgba(0,0,0,.4);padding:3px 7px;border-radius:2px;
+  }
+
+  /* action button */
+  .actionWrap{
+    position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;width:min(258px,70%);
+  }
+  .actionWrap .mcbtn{font-size:11.5px;padding:9px 8px}
+
+  /* hotbar */
+  .hotbarWrap{
+    position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;
+    display:flex;justify-content:center;
+  }
+  .hotbar{
+    display:flex;gap:2px;padding:3px;
+    background:#8b8b8b;border:3px solid var(--edge);
+    box-shadow:inset 2px 2px 0 #b9b9b9,inset -2px -2px 0 #5d5d5d,0 4px 10px rgba(0,0,0,.5);
+  }
+  .slot{
+    position:relative;width:33px;height:33px;flex:0 0 auto;padding:0;border:0;cursor:pointer;
+    background:#8b8b8b;
+    box-shadow:inset 2px 2px 0 #5d5d5d,inset -2px -2px 0 #b9b9b9;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .slot img{width:32px;height:32px;image-rendering:pixelated;display:block;transition:filter .2s,transform .2s}
+  .slot.locked img{filter:brightness(.86) saturate(.82)}
+  .slot.sel{box-shadow:inset 2px 2px 0 #5d5d5d,inset -2px -2px 0 #b9b9b9,0 0 0 2px #fff,0 0 0 4px #d6d6d6}
+  .slot.glow::after{
+    content:"";position:absolute;inset:-3px;border:2px solid #ffe98a;
+    box-shadow:0 0 10px rgba(255,225,120,.95);pointer-events:none;
+    animation:glowPulse .9s ease-in-out infinite;
+  }
+  @keyframes glowPulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .slot .cnt{
+    position:absolute;right:2px;bottom:0;font-size:8px;line-height:1;color:#fff;
+    text-shadow:1px 1px 0 #2b2b2b,-1px -1px 0 #2b2b2b,1px -1px 0 #2b2b2b,-1px 1px 0 #2b2b2b;
+  }
+  .slot.shake{animation:slotShake .3s steps(2,end) 2}
+  @keyframes slotShake{0%{transform:translateX(-3px)}50%{transform:translateX(3px)}100%{transform:none}}
+
+  /* flying food */
+  .flyFood{
+    position:fixed;width:44px;height:44px;image-rendering:pixelated;z-index:40;
+    pointer-events:none;filter:drop-shadow(2px 4px 3px rgba(0,0,0,.45));
+    transition:transform .55s cubic-bezier(.4,-0.2,.5,1.35), opacity .3s;
+  }
+  .floatHeart{
+    position:absolute;width:18px;height:18px;image-rendering:pixelated;z-index:9;pointer-events:none;
+    animation:floatUp 1.3s ease-out forwards;
+  }
+  @keyframes floatUp{
+    0%{opacity:0;transform:translateY(0) scale(.6)}
+    18%{opacity:1;transform:translateY(-16px) scale(1)}
+    100%{opacity:0;transform:translateY(-90px) scale(1.1)}
+  }
+
+  /* ================= MODAL / QUIZ ================= */
+  .modal{
+    position:absolute;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;
+    padding:14px 14px calc(74px + env(safe-area-inset-bottom));
+    background:rgba(10,8,6,.58);
+  }
+  .modal.on{display:flex}
+  .panel{
+    width:100%;max-width:360px;
+    background:var(--gui);border:3px solid var(--edge);
+    box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #6a6a6a,0 8px 0 rgba(0,0,0,.35);
+    max-height:calc(100% - 10px);display:flex;flex-direction:column;
+    animation:pop .16s steps(2,end);
+  }
+  @keyframes pop{from{transform:scale(.94);opacity:.6}to{transform:none;opacity:1}}
+  .phead{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 11px;background:#8b8b8b;border-bottom:3px solid var(--edge);
+    box-shadow:inset 0 2px 0 #b9b9b9;
+  }
+  .phead h2{margin:0;font-family:'Galmuri14';font-size:13px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.45);letter-spacing:.02em}
+  .phead .chip{font-size:9px;color:#2b2620;background:#ffe98a;border:2px solid var(--edge);padding:2px 6px;white-space:nowrap}
+  .pbody{padding:11px;overflow:auto}
+  .qtext{font-family:'Galmuri14';font-size:13.5px;line-height:1.5;color:#241f19;margin:0 0 10px;text-align:center}
+  .qtext small{display:block;font-family:'Galmuri11';font-size:9px;color:#5d5a52;margin-top:5px;letter-spacing:.02em}
+
+  .vsRow{display:flex;align-items:stretch;gap:6px}
+  .pick{
+    flex:1;min-height:96px;cursor:pointer;
+    background:#d7d7d7;border:3px solid var(--edge);
+    box-shadow:inset 2px 2px 0 #fff,inset -2px -2px 0 #8f8f8f;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    padding:8px 6px;position:relative;
+  }
+  .pick .pi{
+    position:absolute;left:6px;top:6px;
+    font-size:9px;color:#4b4b4b;background:#b5b5b5;border:2px solid var(--edge);
+    width:18px;height:18px;display:grid;place-items:center;
+  }
+  .pick .pt{font-family:'Galmuri14';font-size:15px;line-height:1.25;color:#241f19;text-align:center;word-break:keep-all;padding:10px 8px 4px}
+  .pick:active{box-shadow:inset -2px 2px 0 #fff,inset 2px -2px 0 #8f8f8f}
+  .pick.good{background:#7fbf5a;box-shadow:inset 2px 2px 0 #b6e08f,inset -2px -2px 0 #4a7a2f}
+  .pick.bad{background:#c46a58;box-shadow:inset 2px 2px 0 #e29b8b,inset -2px -2px 0 #8b4436}
+  .pick.bad .pt,.pick.good .pt{color:#fff}
+  .pick.dim{opacity:.55}
+  .vsM{display:grid;place-items:center;width:30px;font-family:'Galmuri14';font-size:12px;color:#3f3b34;text-shadow:0 1px 0 #fff}
+
+  .rule{
+    margin-top:10px;font-size:9.5px;line-height:1.6;color:#3a362e;
+    background:#f4efe0;border:2px solid #8b8578;padding:7px 8px;
+  }
+  .rule b.g{color:#3d7a22}
+  .rule b.r{color:#a8402c}
+  .fact{
+    margin-top:9px;background:#f4efe0;border:2px solid #8b8578;
+    padding:8px 9px;font-size:10.5px;line-height:1.6;color:#2f2b24;
+  }
+  .fact b{color:#a8402c}
+  .fact .src{display:block;margin-top:4px;font-size:8.5px;color:#8a8271}
+  .pfoot{display:flex;gap:7px;padding:0 11px 11px}
+  .pfoot .mcbtn{font-size:11px;padding:10px 8px}
+
+  /* result banner */
+  .resultBanner{
+    margin-top:10px;padding:9px 10px;border:3px solid var(--edge);
+    font-family:'Galmuri14';font-size:12px;line-height:1.4;
+    display:flex;align-items:center;gap:8px;
+    animation:pop .18s steps(2,end);
+  }
+  .resultBanner.ok{background:#8fc76a;color:#1e3312}
+  .resultBanner.no{background:#d08272;color:#3a1710}
+  .resultBanner .big{font-size:15px}
+
+  /* ================= ENDING ================= */
+  #endingScreen{
+    position:absolute;inset:0;z-index:60;display:none;background:#000;
+  }
+  #endingScreen.on{display:block}
+  #endingScreen .endPhoto{position:absolute;inset:0;overflow:hidden}
+  #endingScreen .endPhoto img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block;filter:saturate(.98)}
+  #endingScreen .veil{
+    position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,rgba(0,0,0,.05) 18%,rgba(0,0,0,.12) 40%,rgba(0,0,0,.86) 62%,rgba(0,0,0,.94) 100%);
+  }
+  .endCard{
+    position:absolute;left:0;right:0;bottom:0;
+    padding:12px 14px calc(14px + env(safe-area-inset-bottom));
+    max-height:56%;overflow:auto;
+  }
+  .endKicker{font-size:9px;letter-spacing:.22em;color:#ffd97a;text-shadow:0 1px 2px #000;margin-bottom:5px}
+  .endTitle{
+    font-family:'Galmuri14';font-size:26px;line-height:1.15;color:#fff;margin:3px 0 5px;
+    text-shadow:3px 3px 0 rgba(0,0,0,.55);
+  }
+  .endSub{font-size:11px;line-height:1.6;color:#e9e0ca;margin-bottom:10px;text-shadow:0 2px 3px rgba(0,0,0,.8)}
+  .endMeta{font-size:9px;color:#bdb49e;margin-bottom:10px}
+  .tally{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+  .tally .row{display:flex;align-items:center;gap:6px;font-size:10px;color:#cfc7b3}
+  .tally .row .nm{width:56px;flex:0 0 auto}
+  .tally .blocks{display:flex;gap:2px;flex:1}
+  .tally .blocks i{height:8px;flex:1;background:rgba(255,255,255,.14);display:block}
+  .tally .blocks i.on{background:currentColor}
+  .tally .row.top{color:#ffd97a;font-weight:700}
+  .fedRow{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:12px}
+  .fedRow img{width:26px;height:26px;image-rendering:pixelated;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);padding:1px}
+  .fedRow .trap{filter:hue-rotate(-25deg) saturate(1.4)}
+  .endFoot{display:flex;gap:7px}
+  .endFoot .mcbtn{font-size:11px;padding:10px 6px}
+
+  /* gallery */
+  #gallery{position:absolute;inset:0;z-index:70;display:none;background:rgba(8,6,4,.86);padding:12px;overflow:auto}
+  #gallery.on{display:block}
+  .galHead{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 10px}
+  .galHead h3{margin:0;font-family:'Galmuri14';font-size:14px;color:#fff;text-shadow:2px 2px 0 #000}
+  .galGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .galTile{position:relative;border:3px solid var(--edge);background:#111;box-shadow:0 4px 0 rgba(0,0,0,.4);overflow:hidden}
+  .galTile .gt{position:relative;aspect-ratio:3/4;overflow:hidden;background:#0b0b0b}
+  .galTile .gt img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+  .galTile .gt svg{position:absolute;inset:0;width:100%;height:100%}
+  .galTile .gl{position:absolute;left:0;right:0;bottom:0;padding:4px 5px;background:rgba(0,0,0,.6);font-size:9px;color:#fff;text-align:center}
+  .galTile.hi{outline:3px solid var(--gold);outline-offset:1px}
+
+  /* toast */
+  .toast{
+    position:absolute;left:50%;top:calc(6px + env(safe-area-inset-top));transform:translate(-50%,-14px);
+    z-index:80;max-width:330px;
+    background:rgba(0,0,0,.82);border:2px solid #6d6558;border-left:5px solid var(--gold);
+    padding:8px 11px;color:#fff;font-size:10.5px;line-height:1.5;
+    opacity:0;transition:opacity .2s,transform .22s steps(3,end);
+    display:flex;gap:8px;align-items:center;
+  }
+  .toast img{width:22px;height:22px;image-rendering:pixelated;flex:0 0 auto}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .dayTag,.ruleTag{transition:opacity .2s}
+  #app.toasting .dayTag,#app.toasting .ruleTag{opacity:.15}
+  .toast .s{display:block;font-size:9px;color:#cdc4ae;margin-top:2px}
+
+  .thin{font-family:'Galmuri11'}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ TITLE ============ -->
+  <section id="titleScreen" class="screen on">
+    <img class="bg" src="assets/img/bg-title2.jpg" alt="">
+    <div class="shade"></div>
+    <div class="titleTop">
+      <img class="logoImg" src="assets/img/logo-title.png" alt="한음이 키우기!">
+    </div>
+    <div class="titleMenu">
+      <button class="mcbtn primary" id="startBtn">플레이</button>
+      <button class="mcbtn stone" id="howBtn">공략 보기</button>
+    </div>
+    <div class="titleFoot">비공식 팬메이드 · 1차 시안<br>사진 = 장한음 / 배경 = 마인크래프트 블록 월드</div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="gameScreen" class="screen">
+    <div class="photo" id="photo">
+      <img src="assets/img/bg-main.jpg" alt="마인크래프트 블록 월드 속 장한음">
+      <div class="scrim"></div>
+      <svg class="doodle" id="doodleSvg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"></svg>
+    </div>
+
+    <div class="nametag" id="nametag">Haneum</div>
+    <div class="dayTag">DAY <b id="dayNum">1</b> · <span id="mealTag">0/5끼</span></div>
+    <div class="ruleTag" id="ruleTag">정답→먹이 선택</div>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="hud">
+      <div class="meter"><div class="bar" id="heartBar"></div></div>
+      <div class="meter right"><div class="bar" id="hungerBar"></div></div>
+    </div>
+
+    <div class="actionWrap">
+      <button class="mcbtn primary" id="feedBtn">한 끼 주기</button>
+    </div>
+
+    <div class="hotbarWrap">
+      <div class="hotbar" id="hotbar"></div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <div class="modal" id="quizModal">
+    <div class="panel">
+      <div class="phead">
+        <h2>음식 밸런스 게임</h2>
+        <div class="chip" id="qchip">Q1</div>
+      </div>
+      <div class="pbody" id="quizBody"></div>
+      <div class="pfoot" id="quizFoot"></div>
+    </div>
+  </div>
+
+  <!-- ============ ENDING ============ -->
+  <section id="endingScreen">
+    <div class="endPhoto">
+      <img src="assets/img/bg-main.jpg" alt="">
+      <svg class="doodle on" id="endDoodle" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"></svg>
+    </div>
+    <div class="veil"></div>
+    <div class="endCard">
+      <div class="endKicker">ENDING · DAY 1</div>
+      <h2 class="endTitle" id="endTitle">고양이 엔딩</h2>
+      <div class="endSub" id="endSub"></div>
+      <div class="endMeta" id="endMeta"></div>
+      <div class="tally" id="endTally"></div>
+      <div class="fedRow" id="endFed"></div>
+      <div class="endFoot">
+        <button class="mcbtn stone" id="againBtn">다시 키우기</button>
+        <button class="mcbtn stone" id="galBtn">엔딩 갤러리</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GALLERY ============ -->
+  <div id="gallery">
+    <div class="galHead">
+      <h3>엔딩 갤러리 · 4종</h3>
+      <button class="mcbtn stone small" id="galClose" style="width:auto">닫기</button>
+    </div>
+    <div class="galGrid" id="galGrid"></div>
+  </div>
+
+  <div class="toast" id="toast"><img id="toastIcon" alt=""><div><span id="toastText"></span><span class="s" id="toastSub"></span></div></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="rough" filterUnits="userSpaceOnUse" x="-40" y="-40" width="470" height="924" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="7" result="warp"/>
+      <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G" result="wob"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="21" result="fiber"/>
+      <feDisplacementMap in="wob" in2="fiber" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="roughSoft" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="1" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
+
+<script>
+/* =========================================================
+   한음이 키우기 — 1차 시안
+   사진: 장한음 / 배경: 마인크래프트 블록 월드
+   ========================================================= */
+
+/* ---------- 픽셀 아이콘 ---------- */
+const IPAL = {
+  '.':'none','k':'#241f1a','w':'#ffffff','c':'#fffdf3','y':'#ffd24a','o':'#ff7a3c',
+  'r':'#e8413a','p':'#ff9db0','b':'#b07a4a','d':'#6b3f22','g':'#8fd45c','G':'#4f9e3d','H':'#2f6b2a',
+  's':'#d0d0d0','l':'#a7d8ef','n':'#f3dcb6','e':'#454545','m':'#bdbdbd','u':'#c98a3c'
+};
+const ICONS = {
+  heartFull:[
+    "................",
+    "....kkkk.kkkk...",
+    "..kkrrrrkrrrrkk.",
+    ".krrrrrrrrrrrrk.",
+    "krrrrrrrrrrrrrrk",
+    "krrrrrrrrrrrrrrk",
+    "krrrrrrrrrrrrrrk",
+    "krrrrrrrrrrrrrrk",
+    ".krrrrrrrrrrrrk.",
+    ".krrrrrrrrrrrrk.",
+    "..krrrrrrrrrrk..",
+    "...krrrrrrrrk...",
+    "....krrrrrrk....",
+    ".....krrrrk.....",
+    "......kkkk......",
+    "................"
+  ],
+  heartEmpty:[
+    "................",
+    "....kkkk.kkkk...",
+    "..kkeeeekeeeekk.",
+    ".keeeeeeeeeeeeek",
+    "keeeeeeeeeeeeeek",
+    "keeeeeeeeeeeeeek",
+    "keeeeeeeeeeeeeek",
+    "keeeeeeeeeeeeeek",
+    ".keeeeeeeeeeeeek",
+    ".keeeeeeeeeeeeek",
+    "..keeeeeeeeeek..",
+    "...keeeeeeeek...",
+    "....keeeeeek....",
+    ".....keeeek.....",
+    "......kkkk......",
+    "................"
+  ],
+  hungerFull:[
+    "................",
+    "....kkkkkk......",
+    "...kbbbbbbk.....",
+    "..kbbbbbbbbk....",
+    "..kbbbbbbbbk....",
+    "..kbbbbbbbbk....",
+    "..kbbbbbbbk.....",
+    "...kbbbbbk......",
+    "....kkkkkwk.....",
+    "........kwwk....",
+    "........kwwk....",
+    ".......kwwk.....",
+    ".......kwwk.....",
+    "......kwwk......",
+    "......kkk.......",
+    "................"
+  ],
+  hungerEmpty:[
+    "................",
+    "....kkkkkk......",
+    "...keeeeeek.....",
+    "..keeeeeeeeek...",
+    "..keeeeeeeeek...",
+    "..keeeeeeeeek...",
+    "..keeeeeeek.....",
+    "...keeeeek......",
+    "....kkkkkwk.....",
+    "........kwwk....",
+    "........kwwk....",
+    ".......kwwk.....",
+    ".......kwwk.....",
+    "......kwwk......",
+    "......kkk.......",
+    "................"
+  ],
+  cheese:[
+    "................",
+    "..........kkkk..",
+    ".........kyyyyk.",
+    "........kyyyyyyk",
+    ".......kyykyyyyk",
+    "......kyyyyyyyyk",
+    ".....kyyykyyyyyk",
+    "....kyyyyyyyyyyk",
+    "...kyykyyyykyyyk",
+    "..kyyyyyyyyyyyyk",
+    "..kyyyyykyyyyyk.",
+    "..kkkkkkkkkkkk..",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  cake:[
+    "................",
+    "......kppk......",
+    ".....kppppk.....",
+    "..kkkkkkkkkkkk..",
+    "..kwwwwwwwwwwk..",
+    "..kwwwwwwwwwwk..",
+    "..knnnnnnnnnnk..",
+    "..knnnnnnnnnnk..",
+    "..kyyyyyyyyyyk..",
+    "..kyyyyyyyyyyk..",
+    "..kyykyyykyyyk..",
+    "..kkkkkkkkkkkk..",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  salmon:[
+    "................",
+    "................",
+    "....kkkkkkkk....",
+    "..kkoooooooook..",
+    "..koowwoooooook.",
+    "..koooooooooook.",
+    "..koooowooooook.",
+    "..koooooooooook.",
+    "..kcccccccccck..",
+    "..kcccccccccck..",
+    "..kcccccccccck..",
+    "..kkkkkkkkkkkk..",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  bungeo:[
+    "................",
+    ".......kkkk.....",
+    ".....kkyyyykk...",
+    "...kkyyyyyyyyk..",
+    "..kyyyyykyyyyyk.",
+    ".kkyyyyyyyyyyyk.",
+    "kkyyyyyoyyyyyyk.",
+    ".kkyyyyyyyyyyyk.",
+    "..kkyyyyyyyyyk..",
+    "....kkyyyyykk...",
+    "......kkkkk.....",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  bone:[
+    "................",
+    "................",
+    "..kk........kk..",
+    ".kwwk......kwwk.",
+    ".kwwwk....kwwwk.",
+    ".kwwwwkkkkwwwwk.",
+    "..kwwwwwwwwwwk..",
+    "..kwwwwwwwwwwk..",
+    ".kwwwwkkkkwwwwk.",
+    ".kwwwk....kwwwk.",
+    ".kwwk......kwwk.",
+    "..kk........kk..",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  goguma:[
+    "................",
+    "................",
+    "....kkkkkkkk....",
+    "..kkddddddddkk..",
+    ".kddoooooooddk..",
+    ".kdoooooooooodk.",
+    ".kdooooodoooodk.",
+    ".kddooooooooddk.",
+    "..kkddddddddkk..",
+    "....kkkkkkkk....",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  pumpkin:[
+    "................",
+    ".......kgk......",
+    "......kkgkk.....",
+    "...kkkGGGGkkk...",
+    "..kHGGgGGgGGHk..",
+    ".kHGGGGGGGGGGHk.",
+    ".kHGGgGGGGgGGHk.",
+    ".kHGGGGGGGGGGHk.",
+    ".kHGGgGGGGgGGHk.",
+    "..kHGGGGGGGGHk..",
+    "...kkkkkkkkkk...",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  wheat:[
+    "................",
+    "..kkkkkkkkkkkk..",
+    "..kyyyyyyyyyyk..",
+    "..kyykyykyykyk..",
+    "..kdddyyyyyddkk.",
+    "..kyyyyyyyyyyk..",
+    "..kyykyykyykyk..",
+    "..kdddyyyyyddkk.",
+    "..kyyyyyyyyyyk..",
+    "..kyykyykyykyk..",
+    "..kkkkkkkkkkkk..",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  grass:[
+    "................",
+    "...g...g...g....",
+    "..gGg.gGg.gGg...",
+    "..gGgGgGgGgGg...",
+    ".gGGGgGGGgGGGg..",
+    ".gGGGGGGGGGGGg..",
+    ".kkkkkkkkkkkkkk.",
+    ".kbbbbbbbbbbbbk.",
+    ".kbbdbdbbdbdbbk.",
+    ".kbbbbbbbbbbbbk.",
+    ".kbdbbdbdbbdbbk.",
+    ".kkkkkkkkkkkkkk.",
+    "................",
+    "................",
+    "................",
+    "................"
+  ],
+  yuja:[
+    "................",
+    ".........kk.....",
+    "........kk......",
+    "...kkkkkkkkkk...",
+    "...kwwwwwwwwk...",
+    "..kyyyyyyyyyyk..",
+    "..kyyyyyoyyyyk..",
+    "..kyyyyoyyyyyk..",
+    "..kyyyyyyyyyyk..",
+    "...kwwwwwwwwk...",
+    "....kkkkkkkk....",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................"
+  ]
+};
+
+const iconCache = {};
+function iconURL(name){
+  if(iconCache[name]) return iconCache[name];
+  const rows = (ICONS[name]||ICONS.cheese).map(r=>(r+'................').slice(0,16));
+  const S=16, sc=2;
+  const c=document.createElement('canvas'); c.width=S*sc; c.height=S*sc;
+  const g=c.getContext('2d');
+  rows.forEach((row,y)=>{ for(let x=0;x<S;x++){ const col=IPAL[row[x]]; if(!col||col==='none') continue; g.fillStyle=col; g.fillRect(x*sc,y*sc,sc,sc); }});
+  iconCache[name]=c.toDataURL();
+  return iconCache[name];
+}
+
+/* ---------- 루트 ---------- */
+const TYPES = {
+  ratcat:{ name:'쥐양이', icon:'cheese', color:'#f2c14e', sub:'찍찍 + 냥냥' },
+  cat:   { name:'고양이', icon:'salmon', color:'#f08a4b', sub:'도도한 냥' },
+  dog:   { name:'강아지', icon:'bone',   color:'#8fb8e0', sub:'왈왈 텐션' },
+  sheep: { name:'양',     icon:'wheat',  color:'#e6b7c6', sub:'몽글몽글' }
+};
+
+/* ---------- 먹이 10종 (핫바 순서 = 루트별 묶음 + 함정) ---------- */
+const FOODS = [
+  { id:'cheese', name:'치즈 조각',   type:'ratcat', hint:'노란 치즈 · 구멍 송송',  icon:'cheese', line:'치즈… 이건 좋아해' },
+  { id:'cake',   name:'치즈케이크',   type:'ratcat', hint:'크림 가득 · 치즈 케이크', icon:'cake',   line:'한입 또 한 입의 하루 😮하압' },
+  { id:'salmon', name:'연어초밥',     type:'cat',    hint:'비릿한 생선 냄새',       icon:'salmon', line:'연어랑 치킨을 제일 많이 먹었어' },
+  { id:'bungeo', name:'붕어빵',       type:'cat',    hint:'붕어 모양 · 크림 가득',   icon:'bungeo', line:'슈붕! 슈크림이란 걸 좋아할 거야' },
+  { id:'bone',   name:'뼈다귀',       type:'dog',    hint:'하얀 뼈 · 강아지 냄새',  icon:'bone',   line:'오늘은 뭔가 늠멍이 같나? 🐶' },
+  { id:'goguma', name:'군고구마',     type:'dog',    hint:'달콤한 군고구마 냄새',    icon:'goguma', line:'따뜻한 건 좋아... 잘할게요' },
+  { id:'pumpkin',name:'단호박',       type:'dog',    hint:'달큰한 단호박',          icon:'pumpkin',line:'단호박도 맛있어' },
+  { id:'wheat',  name:'밀 다발',      type:'sheep',  hint:'노란 밀 · 초식 냄새',    icon:'wheat',  line:'냠... 잘 먹을게요' },
+  { id:'grass',  name:'잔디 블록',     type:'sheep',  hint:'파란 잔디 · 풀 냄새',     icon:'grass',  line:'이건... 조금 그렇네' },
+  { id:'yuja',   name:'유자차',       type:'trap',   hint:'시큼한 유자 · 함정!',    icon:'yuja',   line:'으으 유자는...' }
+];
+
+/* ---------- 나무위키 6.3 밸런스 게임 (굵게 표시된 실제 선택지만 출제) ---------- */
+const QUIZ = [
+  { a:'치킨', b:'피자', ans:'a', fact:'치킨 승. 가장 많이 먹은 음식도 연어, 치킨.' },
+  { a:'순살치킨', b:'뼈치킨', ans:'a', fact:'순살치킨 승. 뼈 발라내는 것보다 편한 쪽.' },
+  { a:'짜장', b:'짬뽕', ans:'b', fact:'짬뽕 승.' },
+  { a:'라면', b:'밥', ans:'b', fact:'밥 승. 선호도는 밥 > 면 > 빵 > 떡 > 죽.' },
+  { a:'밀떡', b:'쌀떡', ans:'b', fact:'쌀떡 승.' },
+  { a:'물냉', b:'비냉', ans:'b', fact:'비냉 승.' },
+  { a:'콩국수+설탕', b:'콩국수+소금', ans:'b', fact:'소금 승.' },
+  { a:'초코 케이크', b:'생크림 케이크', ans:'b', fact:'생크림 케이크 승.' },
+  { a:'슈붕', b:'팥붕', ans:'a', fact:'슈붕(슈크림 붕어빵) 승.' },
+  { a:'붕어빵 머리부터', b:'붕어빵 꼬리부터', ans:'b', fact:'꼬리부터 승.' },
+  { a:'딱복', b:'물복', ans:'b', fact:'물복 승. 물렁한 복숭아.' },
+  { a:'뜨아', b:'아아', ans:'b', fact:'아아(아이스 아메리카노) 승.' },
+  { a:'호박고구마', b:'밤고구마', ans:'a', fact:'호박고구마 승.' },
+  { a:'유자차 한 잔', b:'햄버거 27개', ans:'b', fact:'햄버거 27개 승. 유자는 불호.' },
+  { a:'민트초코 비빔면', b:'초콜릿 라면', ans:'b', fact:'초콜릿 라면 승.' },
+  { a:'모든 음식 미지근', b:'모든 음료 미지근', ans:'a', fact:'음식이 미지근한 쪽 승.' },
+  { a:'소고기', b:'돼지고기', ans:'b', fact:'돼지고기 승.' },
+  { a:'마라탕', b:'마라샹궈', ans:'a', fact:'마라탕 승. 그것도 백탕으로.' },
+  { a:'반숙', b:'완숙', ans:'a', fact:'반숙 승.' },
+  { a:'쵸코하임', b:'화이트하임', ans:'b', fact:'화이트하임 승.' }
+];
+
+const IDLE_LINES = [
+  '마라탕은 백탕, 엽떡은 착한맛',
+  '연어랑 치킨을 제일 많이 먹었어',
+  '오늘은 뭔가 늠멍이 같나? 🐶',
+  '한입 또 한 입의 하루 😮하압',
+  '슈붕! 슈크림이란 걸 좋아할 거야',
+  '물복! 붕어빵은 꼬리부터',
+  '제 곁에 있어줄 거죠? 🤍'
+];
+
+/* ---------- 상태 ---------- */
+let S;
+function resetState(){
+  S = { meal:0, hearts:4, hunger:0, score:{ratcat:0,cat:0,dog:0,sheep:0}, fed:[], counts:{},
+        mode:'idle', qi:null, used:[], traps:0, wrongs:0, ending:null, sadLine:'' };
+}
+const el = id => document.getElementById(id);
+
+/* ---------- 렌더 ---------- */
+function renderHUD(){
+  const hb=el('heartBar'), gb=el('hungerBar');
+  hb.innerHTML=''; gb.innerHTML='';
+  for(let i=0;i<10;i++){ const im=new Image(); im.src=iconURL(i<S.hearts?'heartFull':'heartEmpty'); hb.appendChild(im); }
+  for(let i=0;i<10;i++){ const im=new Image(); im.src=iconURL(i<S.hunger?'hungerFull':'hungerEmpty'); gb.appendChild(im); }
+  el('mealTag').textContent = S.meal + '/5끼';
+  el('dayNum').textContent = 1;
+}
+function renderHotbar(){
+  const bar=el('hotbar'); bar.innerHTML='';
+  FOODS.forEach(f=>{
+    const b=document.createElement('button');
+    b.className='slot';
+    b.dataset.food=f.id;
+    if(S.mode!=='pick' && S.mode!=='ending') b.classList.add('locked');
+    if(S.mode==='pick') b.classList.add('glow');
+    const im=new Image(); im.src=iconURL(f.icon); im.alt=f.name; b.appendChild(im);
+    if(S.counts[f.id]){ const c=document.createElement('span'); c.className='cnt'; c.textContent='x'+S.counts[f.id]; b.appendChild(c); }
+    b.addEventListener('click', ()=>onSlot(f,b));
+    bar.appendChild(b);
+  });
+}
+function renderAction(){
+  const btn=el('feedBtn'), rule=el('ruleTag');
+  if(S.mode==='pick'){
+    btn.textContent='먹이를 골라주세요';
+    btn.classList.remove('primary');
+    btn.style.opacity=.9;
+    rule.textContent='먹이 선택 중';
+  } else if(S.meal>=5){
+    btn.textContent='엔딩 보기';
+    btn.classList.add('primary');
+    rule.textContent='배부름';
+  } else {
+    btn.textContent='한 끼 주기 (' + S.meal + '/5)';
+    btn.classList.add('primary');
+    rule.textContent='정답→먹이 선택';
+  }
+}
+function chat(text, opts={}){
+  const c = el('chat');
+  const d = document.createElement('div');
+  d.className='line';
+  d.innerHTML = (opts.npc===false ? '' : '<span class="n">한음이</span> · ') + text;
+  c.appendChild(d);
+  while(c.children.length>3) c.removeChild(c.firstChild);
+  setTimeout(()=>d.classList.add('fade'), 5200);
+  setTimeout(()=>{ if(d.parentNode) d.remove(); }, 9000);
+}
+function toast(text, sub='', icon='cheese'){
+  el('toastText').textContent=text;
+  el('toastSub').textContent=sub;
+  el('toastIcon').src=iconURL(icon);
+  const t=el('toast'); t.classList.add('on');
+  el('app').classList.add('toasting');
+  clearTimeout(toast._t);
+  toast._t=setTimeout(()=>{ t.classList.remove('on'); el('app').classList.remove('toasting'); }, 2800);
+}
+
+/* ---------- 진행 ---------- */
+function startMeal(){
+  if(S.mode==='pick'){ pulseHotbar(); return; }
+  if(S.meal>=5){ showEnding(dominant()); return; }
+  const pool = QUIZ.map((q,i)=>i).filter(i=>!S.used.includes(i));
+  if(!pool.length) S.used=[];
+  S.qi = pool[Math.floor(Math.random()*pool.length)];
+  S.mode='quiz';
+  renderQuiz();
+  el('quizModal').classList.add('on');
+}
+
+function renderQuiz(){
+  const q = QUIZ[S.qi];
+  el('qchip').textContent = 'Q' + (S.qi+1);
+  const body = el('quizBody');
+  body.innerHTML = `
+    <div class="qtext">한음이의 선택은?</div>
+    <div class="vsRow">
+      <button class="pick" data-pick="a"><span class="pi">A</span><span class="pt">${q.a}</span></button>
+      <div class="vsM">VS</div>
+      <button class="pick" data-pick="b"><span class="pi">B</span><span class="pt">${q.b}</span></button>
+    </div>
+    <div class="rule"><b class="g">정답</b> → 핫바에서 <b>원하는 먹이</b>를 골라 직접 주기<br><b class="r">오답</b> → <b>랜덤 급식</b></div>`;
+  body.querySelectorAll('[data-pick]').forEach(btn=>{
+    btn.addEventListener('click', ()=>answer(btn.dataset.pick));
+  });
+  el('quizFoot').innerHTML='';
+}
+
+function answer(pick){
+  const q = QUIZ[S.qi];
+  const ok = (pick === q.ans);
+  const picks = [...el('quizBody').querySelectorAll('.pick')];
+  picks.forEach(p=>{
+    p.style.pointerEvents='none';
+    if(p.dataset.pick === q.ans) p.classList.add('good');
+    else if(p.dataset.pick === pick) p.classList.add('bad');
+    else p.classList.add('dim');
+  });
+  const body = el('quizBody');
+  const banner = document.createElement('div');
+  banner.className = 'resultBanner ' + (ok?'ok':'no');
+  banner.innerHTML = ok
+    ? '<span class="big">O</span><div><b>정답!</b><br>이제 원하는 먹이를 골라 주세요</div>'
+    : '<span class="big">X</span><div><b>오답…</b><br>랜덤 급식이 들어갑니다</div>';
+  body.appendChild(banner);
+  const fact = document.createElement('div');
+  fact.className='fact';
+  fact.innerHTML = q.fact;
+  body.appendChild(fact);
+
+  const foot = el('quizFoot');
+  foot.innerHTML='';
+
+  if(ok){
+    S.used.push(S.qi);
+    const b = document.createElement('button');
+    b.className='mcbtn primary';
+    b.textContent='먹이 고르기';
+    b.addEventListener('click', ()=>{
+      el('quizModal').classList.remove('on');
+      S.mode='pick';
+      renderHotbar(); renderAction();
+      chat('내가 잘할게요... 먹이 골라줄래?', {npc:false});
+      pulseHotbar();
+      toast('먹이를 골라 주세요', '치즈→쥐양이 · 생선→고양이 · 고기→강아지 · 풀→양', 'cheese');
+    });
+    foot.appendChild(b);
+  } else {
+    S.wrongs++;
+    const b = document.createElement('button');
+    b.className='mcbtn';
+    b.style.background='#8b5a4a';
+    b.textContent='랜덤 급식 받기';
+    b.disabled = true;
+    foot.appendChild(b);
+    setTimeout(()=>{
+      el('quizModal').classList.remove('on');
+      const pool = FOODS.slice();
+      const f = pool[Math.floor(Math.random()*pool.length)];
+      feed(f, {auto:true});
+    }, 1500);
+  }
+}
+
+function pulseHotbar(){
+  document.querySelectorAll('#hotbar .slot').forEach((s,i)=>{
+    s.classList.add('glow');
+    s.style.animationDelay = (i*40)+'ms';
+  });
+}
+
+function onSlot(food, node){
+  if(S.mode==='pick'){ feed(food, {node}); return; }
+  if(S.mode==='ending') return;
+  node.classList.add('shake');
+  setTimeout(()=>node.classList.remove('shake'), 650);
+  toast(food.name, '힌트 · ' + food.hint, food.icon);
+}
+
+function dominant(){
+  const order=['ratcat','cat','dog','sheep'];
+  let best=order[0], v=-1;
+  order.forEach(t=>{ if(S.score[t]>v){ v=S.score[t]; best=t; } });
+  return best;
+}
+
+/* ---------- 먹이 주기 ---------- */
+function feed(food, o={}){
+  const isTrap = food.type==='trap';
+  S.meal++;
+  if(!isTrap) S.score[food.type]++;
+  else S.traps++;
+  S.fed.push(food.id);
+  S.counts[food.id]=(S.counts[food.id]||0)+1;
+  S.hearts = Math.max(1, Math.min(10, 3 + Math.round(S.meal*1.15) - S.traps));
+  S.hunger = Math.min(10, S.meal*2);
+  S.mode='idle';
+
+  flyFood(food, o);
+
+  if(isTrap){
+    sadReaction(food);
+  } else {
+    happyReaction(food);
+  }
+
+  renderHUD(); renderHotbar(); renderAction();
+
+  if(S.wrongs>=3 || S.traps>=2){
+    setTimeout(()=>{ if(S.mode!=='ending') showEnding('angel'); }, isTrap?2600:2100);
+    return;
+  }
+  if(S.meal>=5){
+    setTimeout(()=>{ if(S.mode!=='ending') showEnding(dominant()); }, isTrap?2400:1900);
+  }
+}
+
+function flyFood(food, o){
+  const slot = document.querySelector(`[data-food="${food.id}"]`);
+  const r = slot ? slot.getBoundingClientRect() : {left:180,top:760,width:34,height:34};
+  const startX = r.left + r.width/2, startY = r.top + r.height/2;
+  const targetX = 195, targetY = 470;
+  const img = new Image();
+  img.src = iconURL(food.icon);
+  img.className='flyFood';
+  img.style.left=(startX-22)+'px';
+  img.style.top=(startY-22)+'px';
+  document.body.appendChild(img);
+  requestAnimationFrame(()=>{
+    img.style.transform = `translate(${targetX-startX}px,${targetY-startY}px) scale(${o.auto?1.5:1.7}) rotate(-8deg)`;
+  });
+  setTimeout(()=>{ img.style.opacity='0'; img.style.transform += ' scale(.7)'; }, 620);
+  setTimeout(()=>img.remove(), 1050);
+}
+
+function happyReaction(food){
+  const photo = el('photo');
+  photo.classList.remove('happy'); void photo.offsetWidth; photo.classList.add('happy');
+  setTimeout(()=>photo.classList.remove('happy'), 1400);
+  popHearts(6);
+  chat(food.line + ' · 냠냠');
+  toast(TYPES[food.type].name + ' 성향 +1', food.name + ' · ' + TYPES[food.type].sub, food.icon);
+}
+
+/* 함정: 유자차 — 눈물·땀 낙서 + 흔들림 + 대사 */
+function sadReaction(food){
+  const photo = el('photo');
+  photo.classList.remove('sad'); void photo.offsetWidth; photo.classList.add('sad');
+  setTimeout(()=>photo.classList.remove('sad'), 1700);
+  drawDoodle('sad');
+  el('nametag').classList.add('hide');
+  chat('으으 유자는... 🍋💧', {npc:false});
+  setTimeout(()=>chat('유자는 사양할게요...', {npc:false}), 1100);
+  toast('유자차… 불호', '성향 0 · 애정 -1', 'yuja');
+  setTimeout(()=>{ if(S.mode!=='ending'){ drawDoodle(null); el('nametag').classList.remove('hide'); } }, 3600);
+}
+
+function popHearts(n){
+  const app = el('app');
+  for(let i=0;i<n;i++){
+    const im=new Image();
+    im.src=iconURL('heartFull');
+    im.className='floatHeart';
+    im.style.left=(44+Math.random()*12)+'%';
+    im.style.top=(60+Math.random()*6)+'%';
+    im.style.animationDelay=(i*80)+'ms';
+    app.appendChild(im);
+    setTimeout(()=>im.remove(), 1600);
+  }
+}
+
+/* ---------- 손그림 낙서 ---------- */
+const INK='#211b16';
+
+/* 엔딩 사진 · 얼굴 실측 좌표(390x844 기준) — 눈/코/입/정수리 */
+const ENDINGS = {
+  dog:   { kind:'dog',    title:'강아지 엔딩',   src:'assets/img/end-dog.jpg',    w:1095, h:1437,
+           sub:'오늘은 뭔가 늠멍이 같나? 🐶',
+           face:{ eyeL:[150,300], eyeR:[252,298], nose:[205,372], mouth:[205,400], top:[206,62], earL:[84,266,23,50,14], earR:[316,266,23,50,-14] } },
+  ratcat:{ kind:'ratcat', title:'쥐양이 엔딩',   src:'assets/img/end-ratcat.jpg', w:1086, h:1448,
+           sub:'쥐도 고양이도 아니다. 쥐양이다.',
+           face:{ eyeL:[154,302], eyeR:[204,302], nose:[187,322], mouth:[196,337], top:[176,196], earL:[127,211,17,16], earR:[231,207,17,16] } },
+  angel: { kind:'run',    title:'천사가 되어 도망감', src:'assets/img/end-angel.jpg', w:1086, h:1448,
+           sub:'제 곁에 있어줄 거죠? 🤍 ...하고 하늘로 사라졌다.',
+           face:{ eyeL:[181,321], eyeR:[226,321], nose:[200,338], mouth:[198,352], top:[200,222] } },
+  cat:   { kind:'cat',    title:'고양이 엔딩',   src:'assets/img/end-cat.jpg',    w:1086, h:1448,
+           sub:'늠냥이 포즈 어땠어~~? 🐱',
+           face:{ eyeL:[157,337], eyeR:[236,337], nose:[198,384], mouth:[198,403], top:[200,158], earL:[129,183,15,13], earR:[313,189,15,13] } },
+  sheep: { kind:'sheep',  title:'양 엔딩',       src:'assets/img/end-sheep.jpg',  w:1086, h:1448,
+           sub:'좋아해 보다 사랑해 💞 메에~',
+           face:{ eyeL:[148,306], eyeR:[234,306], nose:[201,352], mouth:[203,378], top:[191,105] } }
+};
+const ENDING_ORDER = ['dog','ratcat','angel','cat','sheep'];
+
+function stroke(d, color=INK, w=4.6, op=1){
+  return `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
+}
+function handPath(d, color, op=.72, w=4.4){
+  return `<path d="${d}" fill="${color}" fill-opacity="${op}" stroke="${INK}" stroke-width="${w}"
+    stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+function sparkle(x,y,c,sc=1){
+  const r=(v)=>+(v*sc).toFixed(1);
+  return `<path d="M${r(x)} ${r(y-9)} L${r(x+3)} ${r(y-3)} L${r(x+9)} ${r(y)} L${r(x+3)} ${r(y+3)} L${r(x)} ${r(y+9)} L${r(x-3)} ${r(y+3)} L${r(x-9)} ${r(y)} L${r(x-3)} ${r(y-3)} Z"
+    fill="${c}" fill-opacity=".42" stroke="${INK}" stroke-width="${r(2.1)}" stroke-linejoin="round"/>`;
+}
+
+/* 얼굴 좌표 기반 · 크레용 낙서 (검은 테두리 없이 색만, 포인트만) */
+function doodleMarkup(kind, f){
+  if(!kind) return '';
+  const COL = { ratcat:'#f6c445', cat:'#9fb6e8', dog:'#8fb6e0', sheep:'#f4b6c8', sad:'#8fcdea', run:'#ffd75e' };
+  const PINK = '#f7a8bd';
+  const d = Math.max(26, f.eyeR[0] - f.eyeL[0]);
+  const k = d / 80;
+  const L = f.eyeL[0], R = f.eyeR[0], eY = f.eyeL[1];
+  const cx = (L + R) / 2, top = f.top[1];
+  const X = v => +(cx + v * d).toFixed(1);
+  const Y = v => +(eY + v * d).toFixed(1);
+  const T = v => +(top + v * d).toFixed(1);
+  const W = Math.max(3, Math.min(5, 4.2 * k));      // 크레용 선 굵기
+  const c = COL[kind] || COL.ratcat;
+  let g = `<g filter="url(#rough)">`;
+
+  /* 수염 3가닥 — 코 옆 볼 중앙에서 바깥쪽으로, 흰 크레용 + 연한 밑그림 */
+  function whiskers(){
+    let w = '';
+    const rows = [[0.30,-0.05],[0.41,0.02],[0.52,0.09]];
+    rows.forEach(([dy,dx])=>{
+      const x1 = cx - d*0.26, y1 = eY + d*dy;
+      const x2 = cx - d*0.88, y2 = eY + d*(dy+dx);
+      w += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(x1-d*0.4).toFixed(1)} ${(y1-d*0.02).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="rgba(90,80,74,.18)" stroke-width="${W*1.0}" stroke-linecap="round"/>`;
+      w += `<path d="M${x1.toFixed(1)} ${(y1-1.2).toFixed(1)} Q${(x1-d*0.4).toFixed(1)} ${(y1-1.4).toFixed(1)} ${(x2).toFixed(1)} ${(y2-1.2).toFixed(1)}" fill="none" stroke="rgba(255,253,244,.92)" stroke-width="${W*0.92}" stroke-linecap="round"/>`;
+      const rx1 = cx + d*0.26, ry1 = eY + d*dy;
+      const rx2 = cx + d*0.88, ry2 = eY + d*(dy+dx);
+      w += `<path d="M${rx1.toFixed(1)} ${ry1.toFixed(1)} Q${(rx1+d*0.4).toFixed(1)} ${(ry1-d*0.02).toFixed(1)} ${rx2.toFixed(1)} ${ry2.toFixed(1)}" fill="none" stroke="rgba(90,80,74,.18)" stroke-width="${W*1.0}" stroke-linecap="round"/>`;
+      w += `<path d="M${rx1.toFixed(1)} ${(ry1-1.2).toFixed(1)} Q${(rx1+d*0.4).toFixed(1)} ${(ry1-1.4).toFixed(1)} ${(rx2).toFixed(1)} ${(ry2-1.2).toFixed(1)}" fill="none" stroke="rgba(255,253,244,.92)" stroke-width="${W*0.92}" stroke-linecap="round"/>`;
+    });
+    return w;
+  }
+  /* 크레용으로 문지른 덩어리 */
+  function blob(x,y,rx,ry,color,op=.62,rot=0){
+    const tr = rot ? ` transform="rotate(${rot} ${x.toFixed(1)} ${y.toFixed(1)})"` : '';
+    let out = `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${color}" fill-opacity="${op}"${tr}/>`;
+    /* 크레용 결 — 같은 색을 살짝 다르게 덧칠한 짧은 획 */
+    for(let i=0;i<3;i++){
+      const t = -0.45 + i*0.45;
+      const cx2 = x + t*rx*0.7, cy2 = y + (i%2? -1:1)*ry*0.18;
+      out += `<ellipse cx="${cx2.toFixed(1)}" cy="${cy2.toFixed(1)}" rx="${(rx*0.78).toFixed(1)}" ry="${(ry*0.26).toFixed(1)}"
+        fill="${color}" fill-opacity="${(op*0.45).toFixed(2)}" transform="rotate(${(-18+i*16)} ${cx2.toFixed(1)} ${cy2.toFixed(1)})"/>`;
+    }
+    return out;
+  }
+
+  if(kind==='cat'){
+    if(f.earL) g += blob(f.earL[0], f.earL[1], f.earL[2]*0.80, f.earL[3]*0.78, PINK, .55);
+    if(f.earR) g += blob(f.earR[0], f.earR[1], f.earR[2]*0.80, f.earR[3]*0.78, PINK, .55);
+    if(f.earL) g += blob(f.earL[0], f.earL[1], f.earL[2]*0.46, f.earL[3]*0.44, '#fff1f4', .35);
+    if(f.earR) g += blob(f.earR[0], f.earR[1], f.earR[2]*0.46, f.earR[3]*0.44, '#fff1f4', .35);
+    g += whiskers();
+  }
+
+  if(kind==='ratcat'){
+    const ex = f.earL ? f.earL[0] : X(-0.62), ey = f.earL ? f.earL[1] : T(0.30);
+    const ex2 = f.earR ? f.earR[0] : X(0.62), ey2 = f.earR ? f.earR[1] : T(0.30);
+    const r = f.earL ? f.earL[2] : d*0.30, r2 = f.earL ? f.earL[3] : d*0.28;
+    g += blob(ex, ey, r, r2, c, .72) + blob(ex2, ey2, r, r2, c, .72);
+    g += blob(ex, ey, r*0.46, r2*0.46, PINK, .8) + blob(ex2, ey2, r*0.46, r2*0.46, PINK, .8);
+    g += whiskers();
+    /* 꼬리 */
+    g += `<path d="M${X(1.35).toFixed(1)} ${Y(2.5).toFixed(1)} q${(d*0.55).toFixed(1)} 0 ${(d*0.5).toFixed(1)} ${(-d*0.6).toFixed(1)} q${(-d*0.05).toFixed(1)} ${(-d*0.45).toFixed(1)} ${(-d*0.34).toFixed(1)} ${(-d*0.3).toFixed(1)}"
+      fill="none" stroke="${c}" stroke-opacity=".85" stroke-width="${W*1.5}" stroke-linecap="round"/>`;
+  }
+
+  if(kind==='dog'){
+    if(f.earL) g += blob(f.earL[0], f.earL[1], f.earL[2], f.earL[3], c, .78, f.earL[4]||0);
+    if(f.earR) g += blob(f.earR[0], f.earR[1], f.earR[2], f.earR[3], c, .78, f.earR[4]||0);
+    /* 귀 안쪽 결 */
+    if(f.earL) g += blob(f.earL[0]-2, f.earL[1]+4, f.earL[2]*0.42, f.earL[3]*0.5, '#e4f0fb', .30, f.earL[4]||0);
+    if(f.earR) g += blob(f.earR[0]+2, f.earR[1]+4, f.earR[2]*0.42, f.earR[3]*0.5, '#e4f0fb', .30, f.earR[4]||0);
+    /* 볼터치 — 눈 바로 아래 광대 */
+    g += blob(L+d*0.02, eY+d*0.19, d*0.15, d*0.08, '#f39a9a', .32);
+    g += blob(R-d*0.02, eY+d*0.19, d*0.15, d*0.08, '#f39a9a', .32);
+    /* 꼬리 */
+    g += `<path d="M${X(-1.32).toFixed(1)} ${Y(1.85).toFixed(1)} q${(-d*0.42).toFixed(1)} ${(-d*0.10).toFixed(1)} ${(-d*0.32).toFixed(1)} ${(-d*0.62).toFixed(1)}"
+      fill="none" stroke="${c}" stroke-opacity=".8" stroke-width="${W*1.5}" stroke-linecap="round"/>`;
+  }
+
+  if(kind==='sheep'){
+    /* 양 솜털 — 머리 위 뭉게뭉게 */
+    const r0 = d*0.28;
+    const pts = [[-0.85,0.55],[-0.60,0.25],[-0.27,0.08],[0.08,0.01],[0.43,0.08],[0.76,0.30],[0.94,0.55],[-0.42,0.36],[0.54,0.38]];
+    pts.forEach(([px,py],i)=>{
+      g += blob(X(px), T(py), r0*(0.95+0.12*(i%2)), r0*0.88, '#fde8ef', .62);
+    });
+    g += blob(X(-0.30), T(0.22), r0*0.9, r0*0.7, '#fff2f6', .30);
+    g += blob(X(0.36), T(0.20), r0*0.9, r0*0.7, '#fff2f6', .30);
+    /* 양 귀 — 눈높이 바깥쪽 */
+    g += blob(X(-0.86), Y(0.08), d*0.24, d*0.15, '#f9c2d2', .78, 12);
+    g += blob(X(0.86), Y(0.08), d*0.24, d*0.15, '#f9c2d2', .78, -12);
+  }
+
+  if(kind==='run'){
+    /* 노란 천사 링 + 반짝이 */
+    const hy = T(-0.45), hx = cx;
+    g += `<ellipse cx="${hx}" cy="${hy}" rx="${d*0.62}" ry="${d*0.17}" fill="none" stroke="${c}" stroke-opacity=".9" stroke-width="${W*1.5}"/>`;
+    g += `<ellipse cx="${hx}" cy="${hy-2}" rx="${d*0.50}" ry="${d*0.11}" fill="none" stroke="#fff3b0" stroke-opacity=".85" stroke-width="${W*0.7}"/>`;
+    const sp = (x,y,sc)=>`<path d="M${x} ${y-9*sc} L${x+3*sc} ${y-3*sc} L${x+9*sc} ${y} L${x+3*sc} ${y+3*sc} L${x} ${y+9*sc} L${x-3*sc} ${y+3*sc} L${x-9*sc} ${y} L${x-3*sc} ${y-3*sc} Z" fill="${c}" fill-opacity=".55" transform="rotate(12 ${x} ${y})"/>`;
+    g += sp(X(-1.7), T(0.5), k) + sp(X(1.75), T(1.0), k*0.85) + sp(X(-1.3), Y(2.2), k*0.75) + sp(X(1.55), Y(2.5), k*0.7);
+  }
+
+  if(kind==='sad'){
+    /* 눈물 — 양쪽 눈물샘(눈 아래) 위치에서 뚝뚝 */
+    const drop = (x,y,sc)=>`<path d="M${x} ${y} q${-7*sc} ${18*sc} 0 ${25*sc} q${7*sc} ${-7*sc} 0 ${-25*sc} Z" fill="${c}" fill-opacity=".8"/>`;
+    g += drop(L, eY+d*0.13, k) + drop(R, eY+d*0.13, k);
+    /* 땀방울 */
+    g += drop(X(-1.05), Y(-0.5), k*0.8) + drop(X(1.1), Y(-0.35), k*0.7);
+    /* 우울 세로선 */
+    g += `<g stroke="#8fcdea" stroke-opacity=".75" stroke-width="${W*0.9}" stroke-linecap="round">
+      <line x1="${X(-0.62)}" y1="${T(-0.5)}" x2="${X(-0.64)}" y2="${T(-0.1)}"/>
+      <line x1="${X(-0.2)}" y1="${T(-0.62)}" x2="${X(-0.22)}" y2="${T(-0.14)}"/>
+      <line x1="${X(0.2)}" y1="${T(-0.62)}" x2="${X(0.22)}" y2="${T(-0.14)}"/>
+      <line x1="${X(0.62)}" y1="${T(-0.5)}" x2="${X(0.64)}" y2="${T(-0.1)}"/>
+    </g>`;
+  }
+
+  g += `</g>`;
+  return g;
+}
+
+/* 사진 좌표계로 변환해서 그리기 (object-fit:cover 와 동일한 매핑) */
+function endSvg(kind, E){
+  return { viewBox:'0 0 390 844', body: doodleMarkup(kind, E.face) };
+}
+
+function drawDoodle(kind){
+  const svg = el('doodleSvg');
+  if(!kind){ svg.classList.remove('on'); svg.innerHTML=''; return; }
+  const E = ENDINGS.dog; /* 게임 화면에서는 bg-main 좌표 사용 */
+  const face = { eyeL:[168,340], eyeR:[232,340], nose:[198,375], mouth:[198,397], top:[200,162] };
+  svg.innerHTML = doodleMarkup(kind, face);
+  svg.classList.add('on');
+}
+
+/* ---------- 엔딩 화면 ---------- */
+function showEnding(key){
+  const E = ENDINGS[key] || ENDINGS.cat;
+  S.mode='ending'; S.ending=key;
+  const img = document.querySelector('#endingScreen .endPhoto img');
+  img.src = E.src;
+  const { viewBox, body } = endSvg(E.kind, E);
+  const svg = el('endDoodle');
+  svg.setAttribute('viewBox', viewBox);
+  svg.innerHTML = body;
+  el('endTitle').textContent = E.title;
+  el('endSub').textContent = E.sub;
+  const total = Object.values(S.score).reduce((a,b)=>a+b,0);
+  el('endMeta').textContent = `성향 ${total}점 · 오답 ${S.wrongs}회 · 유자 ${S.traps}회`;
+  const t = el('endTally'); t.innerHTML='';
+  ['ratcat','cat','dog','sheep'].forEach(k=>{
+    const row=document.createElement('div');
+    row.className='row'+(k===key?' top':'');
+    row.style.color = (k===key? TYPES[k].color : 'rgba(255,255,255,.5)');
+    let blocks='';
+    for(let i=0;i<6;i++) blocks += `<i class="${i<S.score[k]?'on':''}"></i>`;
+    row.innerHTML = `<span class="nm">${TYPES[k].name}</span><span class="blocks">${blocks}</span><span style="width:16px;text-align:right">${S.score[k]}</span>`;
+    t.appendChild(row);
+  });
+  const fed = el('endFed'); fed.innerHTML='';
+  S.fed.forEach(id=>{
+    const f = FOODS.find(x=>x.id===id);
+    if(!f) return;
+    const im=new Image(); im.src=iconURL(f.icon); im.alt=f.name; im.title=f.name;
+    if(f.type==='trap') im.className='trap';
+    fed.appendChild(im);
+  });
+  el('endingScreen').classList.add('on');
+}
+
+/* ---------- 갤러리 ---------- */
+function openGallery(){
+  const g = el('galGrid'); g.innerHTML='';
+  ENDING_ORDER.forEach(key=>{
+    const E = ENDINGS[key];
+    const { viewBox, body } = endSvg(E.kind, E);
+    const tile = document.createElement('div');
+    tile.className = 'galTile' + (S.ending===key ? ' hi' : '');
+    tile.innerHTML = `
+      <div class="gt">
+        <img src="${E.src}" alt="">
+        <svg viewBox="${viewBox}" preserveAspectRatio="xMidYMid slice">${body}</svg>
+      </div>
+      <div class="gl">${E.title}</div>`;
+    g.appendChild(tile);
+  });
+  el('gallery').classList.add('on');
+}
+
+/* ---------- 공략 ---------- */
+function openHowto(){
+  const body=el('quizBody');
+  el('qchip').textContent='공략';
+  el('quizBody').parentElement.querySelector('.phead h2').textContent='공략 노트';
+  body.innerHTML = `
+    <div class="qtext" style="margin-bottom:8px">한 끼 = 밸런스 퀴즈 1문제</div>
+    <div class="fact" style="margin-top:0">
+      <b>정답</b>이면 → 핫바에서 <b>원하는 먹이</b>를 골라 직접 줍니다.<br>
+      <b>오답</b>이면 → 먹이를 못 고르고 <b>랜덤 급식</b>이 들어갑니다. 유자차 함정이 나올 수도 있어요.
+    </div>
+    <div class="qtext" style="margin:12px 0 6px">먹이 → 엔딩 루트</div>
+    <div class="fact" style="margin-top:0">
+      <b style="color:#c99a24">치즈</b> 조각 · 치즈케이크 → 🐭🐱 쥐양이<br>
+      <b style="color:#c9713a">생선</b> 연어초밥 · 붕어빵 → 🐱 고양이<br>
+      <b style="color:#5b86bd">고기·간식</b> 뼈다귀 · 군고구마 · 단호박 → 🐶 강아지<br>
+      <b style="color:#b9758c">풀</b> 밀 다발 · 잔디 블록 → 🐑 양<br>
+      <b style="color:#8a8271">유자차</b> → 성향 0, 애정 -1 (함정)
+    </div>
+    <div class="qtext" style="margin:12px 0 6px">5끼를 채우면</div>
+    <div class="fact" style="margin-top:0">가장 많이 쌓인 루트로 엔딩. 사람 얼굴·몸은 그대로이고, 머리 위에 낙서만 얹힙니다.</div>`;
+  const foot=el('quizFoot'); foot.innerHTML='';
+  const b=document.createElement('button');
+  b.className='mcbtn stone'; b.textContent='닫기';
+  b.addEventListener('click', ()=>{
+    el('quizModal').classList.remove('on');
+    el('quizBody').parentElement.querySelector('.phead h2').textContent='음식 밸런스 게임';
+  });
+  foot.appendChild(b);
+  el('quizModal').classList.add('on');
+}
+
+/* ---------- 시작 ---------- */
+function startGame(){
+  el('titleScreen').classList.remove('on');
+  el('gameScreen').classList.add('on');
+  chat(IDLE_LINES[Math.floor(Math.random()*IDLE_LINES.length)]);
+}
+
+function boot(){
+  resetState();
+  renderHUD(); renderHotbar(); renderAction();
+  el('nametag').textContent='Haneum';
+
+  el('startBtn').addEventListener('click', startGame);
+  el('howBtn').addEventListener('click', openHowto);
+  el('feedBtn').addEventListener('click', startMeal);
+  el('againBtn').addEventListener('click', ()=>{
+    el('endingScreen').classList.remove('on');
+    el('gallery').classList.remove('on');
+    resetState();
+    el('doodleSvg').classList.remove('on'); el('doodleSvg').innerHTML='';
+    renderHUD(); renderHotbar(); renderAction();
+    chat('또 배고파아…');
+  });
+  el('galBtn').addEventListener('click', openGallery);
+  el('galClose').addEventListener('click', ()=>el('gallery').classList.remove('on'));
+
+  /* ---- 스크린샷/시연 파라미터 ---- */
+  const qs=new URLSearchParams(location.search);
+  const shot=qs.get('shot');
+  if(shot==='title'){ /* 기본 */ }
+  if(shot==='main'){
+    startGame();
+    el('chat').innerHTML='';
+    const n=parseInt(qs.get('meals')||'2',10);
+    const demo=['cheese','salmon','bone','wheat'];
+    for(let i=0;i<n;i++){ const f=FOODS.find(x=>x.id===demo[i]); if(f){ S.score[f.type]++; S.fed.push(f.id); S.counts[f.id]=(S.counts[f.id]||0)+1; } }
+    S.meal=n; S.hearts=Math.min(10,3+Math.round(n*1.15)); S.hunger=Math.min(10,n*2);
+    renderHUD(); renderHotbar(); renderAction();
+    chat('한입 또 한 입의 하루 😮하압');
+  }
+  if(shot==='pick'){
+    startGame();
+    S.meal=2; S.hearts=5; S.hunger=4; S.mode='pick';
+    S.score.cheese=1;
+    renderHUD(); renderHotbar(); renderAction(); pulseHotbar();
+    chat('제 곁에 있어줄 거죠? 🤍');
+  }
+  if(shot==='quiz'){
+    startGame();
+    S.qi=8; S.mode='quiz'; renderQuiz();
+    el('quizModal').classList.add('on');
+  }
+  if(shot==='quiz-result'){
+    startGame();
+    S.qi=8; S.mode='quiz'; renderQuiz();
+    el('quizModal').classList.add('on');
+    setTimeout(()=>answer('a'), 20);
+  }
+  if(shot==='feed'){
+    startGame();
+    el('chat').innerHTML='';
+    S.meal=2; S.hearts=5; S.hunger=4;
+    S.score.cheese=1; S.score.salmon=1; S.fed=['cheese','salmon']; S.counts={cheese:1,salmon:1};
+    S.mode='pick'; renderHUD(); renderHotbar(); renderAction();
+    setTimeout(()=>feed(FOODS.find(f=>f.id==='bungeo')), 80);
+  }
+  if(shot==='sad'){
+    startGame();
+    S.meal=1; S.traps=1; S.hearts=3; S.hunger=2; S.fed=['yuja']; S.counts.yuja=1;
+    renderHUD(); renderHotbar(); renderAction();
+    drawDoodle('sad');
+    el('nametag').classList.add('hide');
+    el('photo').classList.add('sad');
+    setTimeout(()=>el('photo').classList.remove('sad'), 1700);
+    chat('으으 유자는... 🍋💧', {npc:false});
+  }
+  if(shot==='ending'){
+    startGame();
+    const type = qs.get('type') || 'cat';
+    const plan = {
+      dog:   ['bone','goguma','bone','pumpkin','goguma'],
+      ratcat:['cheese','cake','cheese','cheese','cake'],
+      angel: ['yuja','cheese','yuja','salmon','bungeo'],
+      cat:   ['salmon','bungeo','salmon','bungeo','salmon'],
+      sheep: ['wheat','grass','wheat','grass','wheat']
+    }[type] || [];
+    plan.forEach(id=>{ const f=FOODS.find(x=>x.id===id); if(!f) return; if(f.type!=='trap') S.score[f.type]++; else S.traps++; S.fed.push(id); S.counts[id]=(S.counts[id]||0)+1; });
+    S.meal=plan.length; S.hearts = type==='angel'?4:9; S.hunger=Math.min(10,plan.length*2);
+    S.wrongs = type==='angel'?3:0;
+    renderHUD(); renderHotbar(); renderAction();
+    showEnding(type);
+  }
+  if(shot==='gallery'){ startGame(); S.ending='cat'; openGallery(); }
+  if(shot==='facemap'){
+    startGame(); el('chat').innerHTML=''; el('nametag').style.display='none';
+    const pts=[['EYE_L',160,342],['EYE_R',240,342],['NOSE',200,378],['MOUTH',201,409],['TOP',200,165],['EAR_L',136,250],['EAR_R',264,250],['CHK_L',172,368],['CHK_R',228,368]];
+    let svg=`<g>`;
+    pts.forEach(([n,x,y])=>{ svg+=`<line x1="${x-12}" y1="${y}" x2="${x+12}" y2="${y}" stroke="#ff0055" stroke-width="1.5"/><line x1="${x}" y1="${y-12}" x2="${x}" y2="${y+12}" stroke="#ff0055" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" fill="#ff0055"/><text x="${x+6}" y="${y-6}" font-size="9" fill="#ff0055" font-family="monospace">${n}</text>`; });
+    svg+=`</g>`;
+    const d=el('doodleSvg'); d.innerHTML=svg; d.style.opacity=1;
+  }
+}
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
