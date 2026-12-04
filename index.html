@@ -1266,7 +1266,14 @@ function doodleMarkup(kind, f){
 
 /* 사진 좌표계로 변환해서 그리기 (object-fit:cover 와 동일한 매핑) */
 function endSvg(kind, E){
-  return { viewBox:'0 0 390 844', body: doodleMarkup(kind, E.face) };
+  /* 사진 원본 비율 그대로 viewBox를 잡고, 낙서는 390x844 좌표에서 사진 좌표로 변환해 얹는다.
+     → 엔딩 화면·갤러리 타일 어느 비율에서도 사진과 같은 방식(cover)으로 잘려 정렬됨 */
+  const W = E.w || 1086, H = E.h || 1448;
+  const s = Math.max(390 / W, 844 / H);
+  const ox = (W * s - 390) / 2, oy = (H * s - 844) / 2;
+  const g = `<g transform="translate(${(ox / s).toFixed(2)} ${(oy / s).toFixed(2)}) scale(${(1 / s).toFixed(5)})">`
+          + doodleMarkup(kind, E.face) + '</g>';
+  return { viewBox:`0 0 ${W} ${H}`, body:g };
 }
 
 function drawDoodle(kind){
