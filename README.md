@@ -43,6 +43,8 @@ python3 -m http.server 8000      # 또는 아무 정적 서버
 | ⚠️ 함정 | 유자차 (성향 0, 애정 -1) |
 
 먹이 아이콘 10종은 20×20 픽셀아트로 다시 그렸고, 핫바 각 칸에 **한글 이름**이 함께 표시됩니다.
+먹이를 줄 때마다 대사는 **먹이마다 2가지**가 준비되어 있고, 같은 먹이를 연속으로 줘도
+직전과 다른 멘트가 나옵니다 (`FOODS[].lines` + `foodLine()`).
 전체 비교 시트: `preview/food_icons_preview.png`
 
 ### 엔딩 5종 (사진 + 파스텔 낙서)
@@ -107,7 +109,8 @@ haneum-tamagotchi/
 | `preview/06-trap-sad.png` | 유자차 함정 반응 (눈물·땀 + 흔들림) |
 | `preview/07-gallery.png` | 엔딩 갤러리 (미수집 `?` 잠금, 해금 카드는 탭하면 확대) |
 | `preview/10-gallery-zoom.png` | 갤러리 확대 보기 (ENDING GALLERY · 사진 저장 / 닫기) |
-| `preview/day2-main.png` | DAY 2 메인 (인물 축소·네임태그 여백 확인) |
+| `preview/day2-main.png` | DAY 2 메인 (눈높이 수평 20° 회전·정중앙·네임태그 여백 확인) |
+| `preview/day2-sad.png` | DAY 2 유자차 함정 (회전 후 눈물 낙서 좌표 확인) |
 | `preview/08-toast.png` | 토스트 위치/크기 확인 |
 | `preview/09-howto.png` | 공략 노트 (스포 없음) |
 | `preview/food_icons_preview.png` | 먹이 아이콘 10종 + 한글 이름 시트 |

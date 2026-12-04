@@ -888,17 +888,27 @@ const TYPES = {
 
 /* ---------- 먹이 10종 ---------- */
 const FOODS = [
-  { id:'cheese', name:'치즈 조각', label:'치즈',    type:'ratcat', hint:'노란 치즈 · 구멍 송송',  icon:'cheese', line:'치즈… 이건 좋아해' },
-  { id:'cake',   name:'치즈케이크', label:'치즈<br>케이크', type:'ratcat', hint:'크림 가득 · 치즈 케이크', icon:'cake',   line:'한입 또 한 입의 하루 😮하압' },
-  { id:'salmon', name:'연어초밥',   label:'연어<br>초밥', type:'cat',    hint:'비릿한 생선 냄새',       icon:'salmon', line:'연어랑 치킨을 제일 많이 먹었어' },
-  { id:'bungeo', name:'붕어빵',     label:'붕어빵',  type:'cat',    hint:'붕어 모양 · 크림 가득',   icon:'bungeo', line:'슈붕! 팥붕보단 슈붕이지~' },
-  { id:'bone',   name:'뼈다귀',     label:'뼈다귀',  type:'dog',    hint:'하얀 뼈 · 강아지 냄새',  icon:'bone',   line:'오늘은 뭔가 늠멍이 같나? 🐶' },
-  { id:'goguma', name:'군고구마',   label:'고구마', type:'dog',   hint:'달콤한 군고구마 냄새',    icon:'goguma', line:'따뜻한 군고구마 딱 좋아 🍠' },
-  { id:'pumpkin',name:'단호박',     label:'단호박',  type:'dog',    hint:'달큰한 단호박',          icon:'pumpkin',line:'단호박도 맛있어' },
-  { id:'wheat',  name:'밀 다발',    label:'밀다발',  type:'sheep',  hint:'노란 밀 · 초식 냄새',    icon:'wheat',  line:'냠... 잘 먹을게요' },
-  { id:'grass',  name:'잔디 블록',   label:'잔디',    type:'sheep',  hint:'파란 잔디 · 풀 냄새',     icon:'grass',  line:'이건... 조금 그렇네' },
-  { id:'yuja',   name:'유자차',     label:'유자차',  type:'trap',   hint:'시큼한 유자 · 함정!',    icon:'yuja',   line:'으으 유자는...' }
+  { id:'cheese', name:'치즈 조각', label:'치즈',    type:'ratcat', hint:'노란 치즈 · 구멍 송송',  icon:'cheese', lines:['치즈… 이건 좋아해', '고소해서 계속 들어가네 🧀'] },
+  { id:'cake',   name:'치즈케이크', label:'치즈<br>케이크', type:'ratcat', hint:'크림 가득 · 치즈 케이크', icon:'cake',   lines:['한입 또 한 입의 하루 😮하압', '달달한 건 언제든 환영이야'] },
+  { id:'salmon', name:'연어초밥',   label:'연어<br>초밥', type:'cat',    hint:'비릿한 생선 냄새',       icon:'salmon', lines:['연어랑 치킨을 제일 많이 먹었어', '연어초밥은 사랑이지… 🍣'] },
+  { id:'bungeo', name:'붕어빵',     label:'붕어빵',  type:'cat',    hint:'붕어 모양 · 크림 가득',   icon:'bungeo', lines:['슈붕! 팥붕보단 슈붕이지~', '붕어빵은 꼬리부터!'] },
+  { id:'bone',   name:'뼈다귀',     label:'뼈다귀',  type:'dog',    hint:'하얀 뼈 · 강아지 냄새',  icon:'bone',   lines:['오늘은 뭔가 늠멍이 같나? 🐶', '왠지 귀가 쫑긋하는 기분인데'] },
+  { id:'goguma', name:'군고구마',   label:'고구마', type:'dog',   hint:'달콤한 군고구마 냄새',    icon:'goguma', lines:['따뜻한 군고구마 딱 좋아 🍠', '호호 불어 먹으니까 더 달다'] },
+  { id:'pumpkin',name:'단호박',     label:'단호박',  type:'dog',    hint:'달큰한 단호박',          icon:'pumpkin',lines:['단호박도 맛있어', '달큰하고 포슬포슬해 🎃'] },
+  { id:'wheat',  name:'밀 다발',    label:'밀다발',  type:'sheep',  hint:'노란 밀 · 초식 냄새',    icon:'wheat',  lines:['냠... 잘 먹을게요', '어… 왠지 양이 되는 기분이야 🐑'] },
+  { id:'grass',  name:'잔디 블록',   label:'잔디',    type:'sheep',  hint:'파란 잔디 · 풀 냄새',     icon:'grass',  lines:['이건... 조금 그렇네', '풀인데… 자꾸 손이 가네'] },
+  { id:'yuja',   name:'유자차',     label:'유자차',  type:'trap',   hint:'시큼한 유자 · 함정!',    icon:'yuja',   lines:['으으 유자는...', '유자는 정말 못 먹겠어 ㅠㅠ'] }
 ];
+
+/* 같은 먹이를 연속으로 줘도 두 멘트가 번갈아 나오게 (직전 멘트는 피함) */
+const lastFoodLine = {};
+function foodLine(food){
+  const ls = food.lines;
+  let i = Math.floor(Math.random() * ls.length);
+  if(ls.length > 1 && ls[i] === lastFoodLine[food.id]) i = (i + 1) % ls.length;
+  lastFoodLine[food.id] = ls[i];
+  return ls[i];
+}
 
 /* ---------- 나무위키 6.3 밸런스 게임 ---------- */
 const QUIZ = [
@@ -1224,7 +1234,7 @@ function happyReaction(food){
   photo.classList.remove('happy'); void photo.offsetWidth; photo.classList.add('happy');
   setTimeout(()=>photo.classList.remove('happy'), 1400);
   popHearts(6);
-  chat(food.line + ' · 냠냠');
+  chat(foodLine(food) + ' · 냠냠');
   toast(TYPES[food.type].name + ' 성향 +1', food.name + ' · ' + TYPES[food.type].sub, food.icon);
 }
 
@@ -1235,7 +1245,7 @@ function sadReaction(food){
   setTimeout(()=>photo.classList.remove('sad'), 1700);
   drawDoodle('sad');
   el('nametag').classList.add('hide');
-  chat('으으 유자는... 🍋💧', {npc:false});
+  chat(foodLine(food), {npc:false});
   setTimeout(()=>chat('유자는 사양할게요...', {npc:false}), 1100);
   toast('유자차… 불호', '성향 0 · 애정 -1', 'yuja');
   setTimeout(()=>{ if(S.mode!=='ending'){ drawDoodle(null); el('nametag').classList.remove('hide'); } }, 3600);
@@ -1270,7 +1280,7 @@ const FACE = {
                   earL:[-0.86,-1.25,0.26,0.23,12], earR:[0.86,-1.25,0.26,0.23,-12] },
   'end-sheep':  { eyeL:[407.1,464.9], eyeR:[514.9,453.9], nose:[467.0,523.9], mouth:[471.9,567.0], top:[461,190],
                   earL:[352,470,56,34], earR:[580,462,56,34] },
-  'day2':       { eyeL:[468.4,582.8], eyeR:[583.7,599.7], nose:[520.4,671.8], mouth:[510.5,700.1], top:[428,281] },
+  'day2':       { eyeL:[486.7,587.9], eyeR:[603.4,588.6], nose:[550.7,668.8], mouth:[544.9,698.2], top:[540,282] },
   'day3':       { eyeL:[496.6,572.2], eyeR:[567.6,566.0], nose:[533.5,615.3], mouth:[538.7,647.1], top:[531,378] },
   'day4':       { eyeL:[458.9,589.2], eyeR:[569.5,630.7], nose:[469.0,672.9], mouth:[464.6,723.5], top:[520,400] }
 };
@@ -2076,7 +2086,7 @@ function boot(){
     el('nametag').classList.add('hide');
     el('photo').classList.add('sad');
     setTimeout(()=>el('photo').classList.remove('sad'), 1700);
-    chat('으으 유자는... 🍋💧', {npc:false});
+    chat(FOODS.find(f=>f.id==='yuja').lines[0], {npc:false});
   }
   if(shot==='ending'){
     startGame();
