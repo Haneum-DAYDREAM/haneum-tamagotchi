@@ -3,7 +3,7 @@
 """한음이 키우기 — 마인크래프트 공식 로고 스타일 생성기 (v4)
 
   HANEUMCRAFT   : 회색 돌 블록 3D 입체 글자 + 검정 두꺼운 테두리 + 아래로 깊은 돌출
-  FEED HANEUM!  : 황금빛 픽셀 글자 + 두꺼운 검정 아웃라인 (바로 아래 겹치듯)
+  BAMBIZ EDITION: 황금빛 픽셀 글자 + 두꺼운 검정 아웃라인 (바로 아래 겹치듯)
   결과물        : assets/img/logo-title.png (투명 PNG)
 """
 import random
@@ -16,7 +16,7 @@ np.random.seed(7)
 FONT = "tmp/Galmuri11-Bold.ttf"
 
 STONE_TEXT = "HANEUMCRAFT"
-SUB_TEXT = "FEED HANEUM!"
+SUB_TEXT = "BAMBIZ EDITION"
 
 SIZE = 300            # 돌 글자 크기(px)
 FAT_RATIO = 0.052     # 글자를 살찌우는 정도(크기 대비)
