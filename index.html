@@ -410,7 +410,7 @@
     display:flex;gap:11px;align-items:center;
   }
   .toast img{width:34px;height:34px;image-rendering:pixelated;flex:0 0 auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
-  .toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
+  .toast.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;cursor:pointer}
   .dayTag,.ruleTag{transition:opacity .2s}
   #app.toasting .dayTag,#app.toasting .ruleTag{opacity:.15}
   .toast .s{display:block;font-size:10px;color:#e6d9b8;margin-top:3px;line-height:1.4}
@@ -1075,8 +1075,14 @@ function toast(text, sub='', icon='cheese'){
   const t=el('toast'); t.classList.add('on');
   el('app').classList.add('toasting');
   clearTimeout(toast._t);
-  toast._t=setTimeout(()=>{ t.classList.remove('on'); el('app').classList.remove('toasting'); }, 3000);
+  toast._t=setTimeout(hideToast, 1200);
 }
+function hideToast(){
+  el('toast').classList.remove('on');
+  el('app').classList.remove('toasting');
+  clearTimeout(toast._t);
+}
+el('toast').addEventListener('click', hideToast);
 
 /* ---------- 진행 ---------- */
 function startMeal(){
