@@ -202,6 +202,86 @@ def run():
             assert pg.evaluate("S.meal") == 0, "progress not cleared"
             print("home button OK")
 
+            # --- title '엔딩 X/5 수집' badge opens the ending gallery ---
+            pg.close()
+            pg = ctx.new_page()
+            pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
+            pg.goto(f"http://127.0.0.1:{PORT}/index.html?audio=0")
+            pg.evaluate("localStorage.clear()")     # 앞선 테스트가 남긴 수집 기록 지우고 0/5부터
+            pg.reload()
+            pg.wait_for_timeout(900)
+            assert pg.is_visible("#titleScreen"), "title screen missing"
+            badge = pg.eval_on_selector("#titleEndBtn", """e=>{const r=e.getBoundingClientRect();
+              return {role:e.getAttribute('role'), tab:e.getAttribute('tabindex'),
+                      w:r.width, h:r.height, cursor:getComputedStyle(e).cursor,
+                      txt:e.innerText.replace(/\\s+/g,' ').trim()}}""")
+            print("title badge:", badge)
+            assert badge["role"] == "button", f"title badge lost role=button: {badge}"
+            assert badge["tab"] == "0", f"title badge not keyboard reachable: {badge}"
+            assert badge["cursor"] == "pointer", f"title badge not shown as clickable: {badge}"
+            assert badge["h"] >= 40 and badge["w"] >= 44, f"title badge touch area too small: {badge}"
+            assert "0/5" in badge["txt"], f"title badge text wrong: {badge['txt']}"
+            assert not pg.eval_on_selector("#gallery", "e=>e.classList.contains('on')"), "gallery open before tap"
+            pg.click("#titleEndBtn")
+            pg.wait_for_timeout(600)
+            assert pg.eval_on_selector("#gallery", "e=>e.classList.contains('on')"), \
+                "title badge did not open the gallery"
+            tiles = pg.eval_on_selector_all(".galTile", "els=>els.length")
+            locked = pg.eval_on_selector_all(".galTile.locked", "els=>els.length")
+            print("gallery from title (0/5): tiles", tiles, "locked", locked)
+            assert tiles == 5 and locked == 5, "0/5 gallery should show all five locked cards"
+            assert pg.eval_on_selector("#titleScreen", "e=>e.classList.contains('on')"), \
+                "title screen left while gallery is open"
+            pg.click("#galClose")
+            pg.wait_for_timeout(300)
+            assert not pg.eval_on_selector("#gallery", "e=>e.classList.contains('on')"), "gallery did not close"
+            assert pg.is_visible("#titleScreen"), "title not back after closing the gallery"
+            print("title badge -> gallery (0/5) OK")
+
+            # --- badge reflects the count, opens with matching locks, click sfx + keyboard ---
+            pg.close()
+            pg = ctx.new_page()
+            pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
+            pg.goto(f"http://127.0.0.1:{PORT}/index.html?audio=1&collected=cat,dog")
+            pg.wait_for_timeout(900)
+            txt = pg.inner_text("#titleEndBtn")
+            print("title badge (2 collected):", txt.replace("\n", " "))
+            assert "2/5" in txt, f"collected count not shown on title: {txt}"
+            before = pg.evaluate("window.__clickSfxCount")
+            pg.click("#titleEndBtn")
+            pg.wait_for_timeout(600)
+            after = pg.evaluate("window.__clickSfxCount")
+            print("title badge click sfx:", before, "->", after)
+            assert after == before + 1, f"title badge tap should sound exactly once: {before}->{after}"
+            assert pg.eval_on_selector("#gallery", "e=>e.classList.contains('on')"), "badge tap did not open gallery"
+            locked = pg.eval_on_selector_all(".galTile.locked", "els=>els.length")
+            print("gallery from title (2/5) locked:", locked)
+            assert locked == 3, f"2 collected should leave 3 locked cards, got {locked}"
+
+            pg.click("#galClose")
+            pg.wait_for_timeout(300)
+            before = pg.evaluate("window.__clickSfxCount")
+            pg.focus("#titleEndBtn")
+            pg.keyboard.press("Enter")
+            pg.wait_for_timeout(600)
+            after = pg.evaluate("window.__clickSfxCount")
+            assert after == before + 1, f"keyboard activation of badge should sound once: {before}->{after}"
+            assert pg.eval_on_selector("#gallery", "e=>e.classList.contains('on')"), "Enter on badge did not open gallery"
+            print("title badge keyboard (Enter) OK")
+
+            pg.click("#galClose")
+            pg.wait_for_timeout(300)
+            pg.evaluate("MUTED=true")
+            before = pg.evaluate("window.__clickSfxCount")
+            pg.click("#titleEndBtn")
+            pg.wait_for_timeout(500)
+            assert pg.evaluate("window.__clickSfxCount") == before, "MUTED badge tap should be silent"
+            assert pg.eval_on_selector("#gallery", "e=>e.classList.contains('on')"), "MUTED badge tap did not open gallery"
+            print("title badge MUTED guard OK")
+            pg.evaluate("MUTED=false")
+
             # --- howto has no spoiler table (fresh page) ---
             pg.close()
             pg = ctx.new_page()

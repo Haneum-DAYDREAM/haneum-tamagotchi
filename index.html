@@ -76,6 +76,21 @@
     font-family:'Galmuri11';font-size:10px;color:#f6eccf;text-shadow:0 2px 4px #000;
   }
   .titleDay b{color:#ffd97a}
+  .titleDay .tdSep{margin:0 4px;color:#c9bd9c}
+  /* '엔딩 X/5 수집' — 누르면 엔딩 갤러리. 레이아웃은 그대로, 터치 영역만 넓힌다(음수 마진) */
+  .titleEndBtn{
+    font-family:'Galmuri11';font-size:10px;color:#f6eccf;line-height:1.2;
+    background:none;border:0;padding:15px 10px;margin:-15px -10px;
+    display:inline-flex;align-items:center;gap:3px;vertical-align:middle;
+    cursor:pointer;border-radius:5px;
+    text-shadow:0 2px 4px #000;
+  }
+  .titleEndBtn .lbl{display:inline-block;padding-bottom:1px;
+    border-bottom:1px dotted rgba(255,217,122,.45)}
+  .titleEndBtn .chev{font-size:8px;color:#ffd97a;opacity:.7;transform:translateY(-1px)}
+  .titleEndBtn:active{transform:translateY(1px)}
+  .titleEndBtn:active .lbl{border-bottom-color:rgba(255,217,122,.85)}
+  .titleEndBtn:focus-visible{outline:2px solid #ffd97a;outline-offset:-2px}
 
   /* ================= GAME ================= */
   #gameScreen{background:#000}
@@ -444,7 +459,7 @@
     <div class="titleTop">
       <img class="logoImg" src="assets/img/logo-title.png" alt="HANEUMCRAFT · BAMBIZ EDITION">
     </div>
-    <div class="titleDay">DAY <b id="titleDay">1</b> · 엔딩 <b id="titleEndings">0</b>/5 수집</div>
+    <div class="titleDay">DAY <b id="titleDay">1</b><span class="tdSep">·</span><button type="button" class="titleEndBtn" id="titleEndBtn" role="button" tabindex="0" aria-label="엔딩 갤러리 열기"><span class="lbl">엔딩 <b id="titleEndings">0</b>/5 수집</span><i class="chev" aria-hidden="true">▸</i></button></div>
     <div class="titleMenu">
       <button class="mcbtn primary" id="startBtn">플레이</button>
       <button class="mcbtn stone" id="howBtn">공략 보기</button>
@@ -2135,6 +2150,9 @@ function boot(){
     chat('DAY ' + DAY + ' · 또 배고파아…');
   });
   el('galBtn').addEventListener('click', openGallery);
+  /* 타이틀의 '엔딩 X/5 수집' — 누르면 바로 엔딩 갤러리(0/5여도 잠긴 ? 카드까지 보인다).
+     클릭 효과음은 CLICKABLE_SEL 이벤트 위임(button·[role="button"])이 pointerdown에서 처리한다. */
+  el('titleEndBtn').addEventListener('click', openGallery);
   el('galClose').addEventListener('click', ()=>el('gallery').classList.remove('on'));
   el('saveBtn').addEventListener('click', saveEndingPhoto);
   el('gzSave').addEventListener('click', saveGalleryPhoto);
@@ -2160,6 +2178,7 @@ function boot(){
   if(qs.get('day')){ DAY = Math.max(1, parseInt(qs.get('day'),10)||1); applyDayPhoto(); }
   if(qs.get('collected')){
     COLLECTED = qs.get('collected').split(',').filter(k=>ENDINGS[k]);
+    updateTitleStats();
   }
   if(shot==='icons'){
     const grid = el('iconGrid'); grid.innerHTML='';
