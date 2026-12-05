@@ -1806,7 +1806,8 @@ async function buildEndingCard(keyOverride){
   img.src = E.src;
   if(!img.complete) await new Promise((res, rej)=>{ img.onload=res; img.onerror=rej; });
   const nw = img.naturalWidth, nh = img.naturalHeight;
-  const scale = Math.min(2, 1440/Math.max(nw,nh));
+  /* 긴 세로 사진(늠멍이 900×1361)도 저장 카드가 1000px 이상 나오도록 최소 폭을 함께 본다 */
+  const scale = Math.min(2, Math.max(1440/Math.max(nw,nh), 1000/Math.min(nw,nh)));
   const cw = Math.round(nw*scale), ch = Math.round(nh*scale);
 
   const cv = document.createElement('canvas');
