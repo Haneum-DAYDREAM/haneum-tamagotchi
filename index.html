@@ -1953,7 +1953,7 @@ const Music = {
   start(){
     this.init();
     if(!this.ctx) return;
-    if(this.ctx.state==='suspended') this.ctx.resume();
+    if(this.ctx.state==='suspended') this.ctx.resume().catch(()=>{});
     if(this.on) return;
     this.on = true;
     this.next = this.ctx.currentTime + 0.15;
@@ -1964,7 +1964,11 @@ const Music = {
   stop(){
     this.on = false;
     clearInterval(this.timer); this.timer=null;
-    if(this.ctx && this.ctx.state==='running'){ try{ this.ctx.suspend(); }catch(e){} }
+    /* 끄는 탭의 클릭 효과음(약 50ms)이 잘리지 않도록 잠시 뒤에 서스펜드 */
+    const ctx = this.ctx;
+    if(ctx && ctx.state==='running'){
+      setTimeout(()=>{ if(!this.on && ctx.state==='running'){ try{ ctx.suspend(); }catch(e){} } }, 110);
+    }
   },
   toggle(){
     if(this.on){ this.stop(); MUTED=true; }
@@ -1990,6 +1994,74 @@ function unlockAudio(){
   }catch(e){ console.warn('audio unavailable', e); }
   renderSound();
 }
+
+/* ---------- 클릭 효과음 (Web Audio · 마인크래프트 목재 버튼) ----------
+   외부 오디오 파일 없이 Music의 AudioContext를 그대로 쓴다.
+   · 30~45ms 아주 짧은 트라이앵글 피치 드롭(목재 몸통) + 12ms 노이즈 어택(하이패스)
+   · BGM보다 살짝 위에 얹히도록 목소리 끝주파수를 190Hz까지 떨어뜨려 저역은 비운다
+   · 첫 터치에 AudioContext가 없으면 playClick 안에서 직접 연다(iOS Safari 포함)
+   · BGM OFF(MUTED)면 클릭음도 함께 뮤트 */
+window.__clickSfxCount = 0;
+function playClick(){
+  if(!AUDIO_OK) return;
+  if(MUTED) return;
+  try{
+    if(!Music.ctx) Music.init();
+    const ctx = Music.ctx;
+    if(!ctx) return;
+    if(ctx.state === 'suspended'){ try{ ctx.resume().catch(()=>{}); }catch(e){} }
+    const t = ctx.currentTime + 0.002;
+
+    /* 1) 목재 몸통 — 짧은 트라이앵글 피치 드롭 */
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 240;
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(880, t);
+    o.frequency.exponentialRampToValueAtTime(190, t + 0.038);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.095, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+    o.connect(hp); hp.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + 0.07);
+
+    /* 2) 어택 — 12ms 노이즈 틱(아주 약하게) */
+    const len = Math.max(1, Math.floor(ctx.sampleRate * 0.012));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for(let i=0;i<len;i++){ const k = 1 - i/len; d[i] = (Math.random()*2-1) * k * k; }
+    const n = ctx.createBufferSource(); n.buffer = buf;
+    const nhp = ctx.createBiquadFilter(); nhp.type = 'highpass'; nhp.frequency.value = 1400;
+    const ng = ctx.createGain(); ng.gain.value = 0.04;
+    n.connect(nhp); nhp.connect(ng); ng.connect(ctx.destination);
+    n.start(t);
+
+    window.__clickSfxCount++;
+  }catch(e){}
+}
+/* 계획서 표기 이름(playClickSfx)도 같은 함수로 동작 */
+const playClickSfx = playClick;
+
+/* ---------- 클릭음 연결 (이벤트 위임) ----------
+   실제 버튼·카드·핫바 칸·퀴즈 선택지에서만 소리가 난다.
+   토스트 닫기, 빈 배경(갤러리 라이트박스 바깥 등)은 조용히 넘어간다. */
+const CLICKABLE_SEL = 'button, [role="button"], .galTile, .pick, .slot, .mcbtn';
+function clickTargetFrom(node){
+  if(!node || node.nodeType !== 1) return null;
+  if(node.closest('#toast')) return null;          /* 토스트 탭 닫기 — 무음 */
+  const hit = node.closest(CLICKABLE_SEL);
+  if(!hit) return null;
+  if(hit.disabled) return null;                    /* 비활성 버튼 — 무음 */
+  return hit;
+}
+document.addEventListener('pointerdown', ev=>{
+  if(clickTargetFrom(ev.target)) playClick();
+}, true);
+document.addEventListener('keydown', ev=>{
+  if(ev.key !== 'Enter' && ev.key !== ' ') return;
+  if(clickTargetFrom(ev.target)) playClick();      /* 키보드 활성화(갤러리 카드 등) */
+}, true);
 
 /* ---------- 화면 이동 ---------- */
 function goTitle(){
@@ -2035,7 +2107,11 @@ function boot(){
   el('startBtn').addEventListener('click', startGame);
   el('howBtn').addEventListener('click', openHowto);
   el('feedBtn').addEventListener('click', startMeal);
-  el('soundBtn').addEventListener('click', ()=>{ unlockAudio(); Music.toggle(); });
+  el('soundBtn').addEventListener('click', ()=>{
+    unlockAudio(); Music.toggle();
+    /* 끌 때는 pointerdown에서 이미 울렸고, 켜는 순간에는 켜진 상태의 클릭음을 한 번 들려준다 */
+    if(!MUTED) playClick();
+  });
   el('homeBtn').addEventListener('click', leaveGame);
   el('resetBtn').addEventListener('click', ()=>{
     if(confirm('DAY와 수집한 엔딩 기록을 모두 지울까요?')){

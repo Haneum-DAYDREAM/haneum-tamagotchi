@@ -215,6 +215,68 @@ def run():
             assert "직접 추리" in txt, "howto missing hint"
             print("howto OK")
 
+            # --- click sfx is wired and obeys the AUDIO_OK / MUTED guards ---
+            pg.close()
+            pg = ctx.new_page()
+            pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            pg.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
+            pg.goto(f"http://127.0.0.1:{PORT}/index.html?audio=1")
+            pg.wait_for_timeout(900)
+            assert pg.evaluate("typeof playClick === 'function' && playClickSfx === playClick"), "playClick missing"
+            assert pg.evaluate("window.__clickSfxCount") == 0, "click sfx fired before any tap"
+            seq = []
+            pg.click("#startBtn"); pg.wait_for_timeout(250)
+            seq.append(pg.evaluate("window.__clickSfxCount"))
+            pg.click("#feedBtn"); pg.wait_for_timeout(250)
+            seq.append(pg.evaluate("window.__clickSfxCount"))
+            ans = pg.evaluate("QUIZ[S.qi].ans")
+            pg.click(f'.pick[data-pick="{ans}"]'); pg.wait_for_timeout(220)
+            seq.append(pg.evaluate("window.__clickSfxCount"))
+            pg.click(".pfoot .mcbtn"); pg.wait_for_timeout(250)
+            pg.click('.slot[data-food="salmon"]'); pg.wait_for_timeout(400)
+            seq.append(pg.evaluate("window.__clickSfxCount"))
+            print("click sfx counts (start/feed/pick/slot):", seq)
+            assert all(b > a for a, b in zip(seq, seq[1:])), f"not every button clicked sounded: {seq}"
+
+            before = pg.evaluate("window.__clickSfxCount")
+            pg.evaluate("toast('확인','테스트','cheese')")
+            pg.wait_for_timeout(120)
+            pg.click("#toast")
+            pg.wait_for_timeout(150)
+            assert pg.evaluate("window.__clickSfxCount") == before, "toast close should be silent"
+            pg.mouse.click(195, 300)          # 사진 위 빈 배경
+            pg.wait_for_timeout(150)
+            assert pg.evaluate("window.__clickSfxCount") == before, "empty background should be silent"
+            print("toast / background silent OK")
+
+            before = pg.evaluate("window.__clickSfxCount")
+            pg.evaluate("MUTED=true")
+            pg.click("#homeBtn"); pg.wait_for_timeout(250)
+            assert pg.evaluate("window.__clickSfxCount") == before, "MUTED guard failed"
+            assert pg.is_visible("#titleScreen"), "home button failed while muted"
+            print("MUTED guard OK")
+
+            pg.click("#startBtn"); pg.wait_for_timeout(300)
+            before = pg.evaluate("window.__clickSfxCount")
+            pg.click("#soundBtn"); pg.wait_for_timeout(250)      # BGM OFF
+            off_delta = pg.evaluate("window.__clickSfxCount") - before
+            assert pg.evaluate("MUTED") is True, "soundBtn did not mute"
+            before = pg.evaluate("window.__clickSfxCount")
+            pg.click("#soundBtn"); pg.wait_for_timeout(400)      # BGM ON
+            on_delta = pg.evaluate("window.__clickSfxCount") - before
+            assert pg.evaluate("MUTED") is False, "soundBtn did not unmute"
+            print("soundBtn off/on click deltas:", off_delta, on_delta)
+            assert on_delta == 1, f"turning BGM on should give one click, got {on_delta}"
+
+            pg.close()
+            pg = ctx.new_page()
+            pg.on("pageerror", lambda e: errors.append("PAGEERROR " + str(e)))
+            pg.goto(f"http://127.0.0.1:{PORT}/index.html?audio=0")
+            pg.wait_for_timeout(800)
+            pg.click("#startBtn"); pg.wait_for_timeout(250)
+            assert pg.evaluate("window.__clickSfxCount") == 0, "audio=0 should silence click sfx"
+            print("AUDIO_OK guard OK")
+
             ctx.close()
             b.close()
     finally:

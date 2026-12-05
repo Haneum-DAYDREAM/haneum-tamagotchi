@@ -80,6 +80,10 @@ python3 -m http.server 8000      # 또는 아무 정적 서버
 10. **공략 노트 스포 제거** — 먹이→엔딩 매칭표를 빼고 엔딩 종류(5종)와 규칙만 안내.
 11. **엔딩 카드 퀴즈 성적** — 이번 판에서 퀴즈를 몇 개 맞혔는지(`n/m 정답`)를 엔딩 카드 **우상단 작은 픽셀 배지**로 표시합니다
    (엔딩 화면 상단 메타 줄에도 `퀴즈 n / m 정답`이 함께 나옵니다. 지난 판 갤러리 카드에는 붙지 않습니다).
+12. **버튼 클릭 효과음** — 모든 버튼·핫바 칸·퀴즈 선택지·갤러리 카드에 마인크래프트 목재 버튼 같은 클릭음(`playClick()`).
+   외부 파일 없이 Web Audio로 30~50ms 피치 드롭 + 짧은 노이즈 어택을 합성하고, 첫 터치에 `AudioContext`를 직접 열어
+   바로 울립니다(iOS Safari 포함). `BGM OFF`면 클릭음도 함께 뮤트되고, `?audio=0`이면 전부 무음입니다.
+   토스트 닫기·빈 배경 탭은 조용합니다.
 
 ---
 
@@ -95,7 +99,7 @@ haneum-tamagotchi/
 ├─ make_logo.py          돌 블록 3D 로고 생성 스크립트 (Pillow)
 ├─ shoot.py              화면 캡처 도우미
 ├─ final_previews.py     최종 프리뷰 일괄 생성 (2×2 시트 포함)
-└─ test.py               게임 플로우 자동 점검 (좌표 동기화·7끼·3판 21문항 중복 없음·저장·DAY 순환·갤러리 잠금·확대/저장·나가기)
+└─ test.py               게임 플로우 자동 점검 (좌표 동기화·7끼·3판 21문항 중복 없음·저장·DAY 순환·갤러리 잠금·확대/저장·나가기·클릭 효과음 가드)
 ```
 
 ### 미리보기
@@ -127,6 +131,10 @@ haneum-tamagotchi/
   낙서는 **사진 원본 픽셀 좌표**로 그립니다.
 - **핫바**: 10칸(먹이 9 + 함정 1). 정답 전에는 어둡게 잠금, 정답 후 글로우.
 - **저장**: `localStorage['haneumcraft.v2']` = `{day, collected[], muted, qpool[]}`.
+- **클릭 효과음**: `playClick()`이 `Music.ctx`를 재사용해 트라이앵글 피치 드롭(880→190Hz, 38ms)과
+  하이패스 노이즈 틱(12ms)을 `ctx.destination`에 직접 보냅니다(BGM 저역과 안 겹치게).
+  `document`의 `pointerdown`/`keydown` 캡처 위임으로 `button · [role=button] · .galTile · .pick · .slot`만 반응하고,
+  `#toast`와 빈 배경은 무음. `AUDIO_OK`·`MUTED` 가드를 통과할 때만 소리가 납니다(`window.__clickSfxCount`는 점검용 카운터).
 - **퀴즈 성적**: `S.asked` / `S.corrects`로 세고(중복 클릭 가드 포함), 카드 배지는 `drawQuizScore()`가
   `ENDING_SCORE_STYLE = 'B'`(우상단 배지) 한 가지만 그립니다. `key === S.ending`일 때만 그려서 갤러리 카드에는 섞이지 않습니다.
 - **엔딩 갤러리 확대**: 해금 카드를 탭하면 `#galZoom` 라이트박스가 열리고,
